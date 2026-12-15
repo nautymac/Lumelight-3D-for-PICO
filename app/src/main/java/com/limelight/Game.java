@@ -286,6 +286,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     public static final String EXTRA_VDISPLAY = "VirtualDisplay";
     public static final String EXTRA_SERVER_COMMANDS = "ServerCommands";
     public static final String EXTRA_DISPLAY_ID = "DisplayID";
+    public static final String EXTRA_PERMISSION = "Permission";
 
     public static final String CLIPBOARD_IDENTIFIER = "ArtemisStreaming";
 
@@ -3950,6 +3951,8 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                 if (prefConfig.preventPacketLoss) {
                     timerHandler.postDelayed(backgroundPing, 1000);
                 }
+
+                timerHandler.postDelayed(Game.this::tellIfInputIsBlocked, 1500);
             }
         });
 
@@ -4474,6 +4477,25 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     }
 
     /** A toast, or the same words on the screen the viewer is actually looking at. */
+    /**
+     * Apollo lets a newly paired device only watch until it is given more on the PC. It drops
+     * the input without a word, so clicks and keys would look broken in here.
+     */
+    private void tellIfInputIsBlocked() {
+        int permission = getIntent().getIntExtra(EXTRA_PERMISSION, -1);
+        if (!connected || permission < 0) {
+            return;
+        }
+        boolean mouse = (permission & ComputerDetails.PERMISSION_MOUSE) != 0;
+        boolean keyboard = (permission & ComputerDetails.PERMISSION_KEYBOARD) != 0;
+        if (mouse && keyboard) {
+            return;
+        }
+        showToast(mouse ? R.string.input_blocked_keyboard
+                : keyboard ? R.string.input_blocked_mouse
+                : R.string.input_blocked_both, Toast.LENGTH_LONG);
+    }
+
     private void showToast(CharSequence text, int length) {
         StreamOverlay.Host overlay = StreamOverlay.host();
         if (overlay != null && !isFinishing()) {

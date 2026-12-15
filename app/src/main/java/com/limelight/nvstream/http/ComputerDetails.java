@@ -72,7 +72,10 @@ public class ComputerDetails {
 
     // Transient attributes
     public State state;
+    /** What Apollo lets this device do, -1 if the server does not say. */
     public int permission = -1;
+    public static final int PERMISSION_MOUSE = 0x00000800;
+    public static final int PERMISSION_KEYBOARD = 0x00001000;
     public AddressTuple activeAddress;
     public int httpsPort;
     public int externalPort;

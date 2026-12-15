@@ -268,6 +268,10 @@ public final class PanelDriver {
                 return false;
             }
             StreamContainer.InputCallbacks input = (StreamContainer.InputCallbacks) activity;
+            if (event.getAction() == KeyEvent.ACTION_MULTIPLE) {
+                // A character no key stands for, such as a Korean one.
+                return activity instanceof Game && ((Game) activity).handleKeyMultiple(event);
+            }
             if (event.getAction() == KeyEvent.ACTION_DOWN) {
                 return input.handleKeyDown(event);
             }

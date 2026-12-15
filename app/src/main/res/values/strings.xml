@@ -771,4 +771,7 @@
     <string name="debug_report_crash_message">The app went down on its own last time. Send a report with what happened?</string>
     <string name="debug_report_crash_send">Send a report</string>
     <string name="debug_report_crash_dismiss">Not now</string>
+    <string name="input_blocked_both">The PC is blocking mouse and keyboard input from this device. Allow them for this device on Apollo\'s web page on the PC.</string>
+    <string name="input_blocked_mouse">The PC is blocking mouse input from this device. Allow it for this device on Apollo\'s web page on the PC.</string>
+    <string name="input_blocked_keyboard">The PC is blocking keyboard input from this device. Allow it for this device on Apollo\'s web page on the PC.</string>
 </resources>

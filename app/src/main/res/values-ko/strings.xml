@@ -312,4 +312,7 @@
     <string name="debug_report_crash_message">지난번에 앱이 스스로 종료됐습니다. 그때 기록을 리포트로 보낼까요?</string>
     <string name="debug_report_crash_send">리포트 보내기</string>
     <string name="debug_report_crash_dismiss">나중에</string>
+    <string name="input_blocked_both">PC가 이 기기의 마우스·키보드 입력을 막고 있습니다. PC의 Apollo 웹 화면에서 이 기기에 허용해 주세요.</string>
+    <string name="input_blocked_mouse">PC가 이 기기의 마우스 입력을 막고 있습니다. PC의 Apollo 웹 화면에서 이 기기에 허용해 주세요.</string>
+    <string name="input_blocked_keyboard">PC가 이 기기의 키보드 입력을 막고 있습니다. PC의 Apollo 웹 화면에서 이 기기에 허용해 주세요.</string>
 </resources>
