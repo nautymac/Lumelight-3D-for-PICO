@@ -149,6 +149,56 @@ public final class PanelDriver {
         return instance;
     }
 
+    // What the headset's assistant asks for (PicoActions). Main thread.
+
+    public static final int CHOSEN = 0;
+    public static final int NO_STREAM = 1;
+    public static final int CONVERTING = 2;
+    public static final int UNKNOWN = 3;
+
+    /** The screen of the stream that is up, or null. */
+    public static PicoScreen activeScreen() {
+        return instance == null ? null : instance.screen;
+    }
+
+    public static boolean stopStream() {
+        Game game = activeScreen() == null ? null : instance.game();
+        if (game == null) {
+            return false;
+        }
+        game.disconnect();
+        return true;
+    }
+
+    public static int chooseLayout(String name) {
+        PicoScreen current = activeScreen();
+        if (current == null) {
+            return NO_STREAM;
+        }
+        int wanted;
+        switch (name) {
+            case "flat":
+                wanted = PicoScreen.LAYOUT_MONO;
+                break;
+            case "side_by_side":
+                wanted = PicoScreen.LAYOUT_SBS;
+                break;
+            case "top_and_bottom":
+                wanted = PicoScreen.LAYOUT_TB;
+                break;
+            default:
+                return UNKNOWN;
+        }
+        if (instance.converting) {
+            return CONVERTING;
+        }
+        instance.layout = wanted;
+        instance.threeD = true;
+        current.setLayout(wanted);
+        instance.apply3D();
+        return CHOSEN;
+    }
+
     /** Always: on a headset the picture is on the stereo screen for every stream. */
     public boolean ownsInterlacing() {
         return true;

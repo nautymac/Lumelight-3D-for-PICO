@@ -118,6 +118,21 @@ flat.
 - A plain Android launcher activity and a Spatial SDK window registered from `Application`
   coexist; no `DefaultWindowContainer` is needed.
 
+## The assistant
+
+PICO's assistant finds what apps can do through Android 16's App Functions and calls it there. The app
+declares its functions in `src/pico/assistant.json`; `picostereo/tools/app_functions.py` turns that into
+the two asset files Android indexes (run it after a change), `PicoAssistantService` takes the calls and
+`PicoActions` carries them out. No library is needed. Try one without the assistant:
+
+```
+adb shell cmd app_function execute-app-function --package com.limelight.pico.noirdebug \
+    --function com.limelight.pico.assistant#stop_streaming --parameters '{}'
+```
+
+An app out of sight cannot open a screen (the attempt is dropped silently), so it answers that it has to
+be opened first. All functions ran on the emulator this way; the assistant itself has not been tried.
+
 ## Checked and not checked
 
 Checked on the emulator: build, launch, PC discovery, the screen opening above the app window,

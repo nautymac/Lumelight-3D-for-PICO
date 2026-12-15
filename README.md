@@ -42,6 +42,11 @@ One small *Menu* button sits under the picture. It unfolds into:
 
 The picture moves aside while a menu is open and takes no clicks; pinch it to close the menu.
 
+## By voice
+
+Registered with the headset's assistant: connect and disconnect, 3D layout, screen size, keyboard. Whether it calls
+apps of other makers is unconfirmed.
+
 ## Install
 
 There is no release yet. Build it as below, then install the arm64 APK from

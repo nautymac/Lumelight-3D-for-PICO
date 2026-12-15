@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<appfunctions>
+    <appfunction>
+        <function_id>com.limelight.pico.assistant#start_streaming</function_id>
+        <schema_category>com.limelight.pico</schema_category>
+        <schema_name>com.limelight.pico.start_streaming</schema_name>
+        <schema_version>1</schema_version>
+        <enabled_by_default>true</enabled_by_default>
+    </appfunction>
+    <appfunction>
+        <function_id>com.limelight.pico.assistant#stop_streaming</function_id>
+        <schema_category>com.limelight.pico</schema_category>
+        <schema_name>com.limelight.pico.stop_streaming</schema_name>
+        <schema_version>1</schema_version>
+        <enabled_by_default>true</enabled_by_default>
+    </appfunction>
+    <appfunction>
+        <function_id>com.limelight.pico.assistant#set_3d_layout</function_id>
+        <schema_category>com.limelight.pico</schema_category>
+        <schema_name>com.limelight.pico.set_3d_layout</schema_name>
+        <schema_version>1</schema_version>
+        <enabled_by_default>true</enabled_by_default>
+    </appfunction>
+    <appfunction>
+        <function_id>com.limelight.pico.assistant#set_screen_size</function_id>
+        <schema_category>com.limelight.pico</schema_category>
+        <schema_name>com.limelight.pico.set_screen_size</schema_name>
+        <schema_version>1</schema_version>
+        <enabled_by_default>true</enabled_by_default>
+    </appfunction>
+    <appfunction>
+        <function_id>com.limelight.pico.assistant#toggle_keyboard</function_id>
+        <schema_category>com.limelight.pico</schema_category>
+        <schema_name>com.limelight.pico.toggle_keyboard</schema_name>
+        <schema_version>1</schema_version>
+        <enabled_by_default>true</enabled_by_default>
+    </appfunction>
+</appfunctions>

@@ -28,6 +28,7 @@ public class PicoApplication extends ArtemisApplication {
     public void onCreate() {
         super.onCreate();
         PicoStereo.install(this);
+        PicoActions.register(this);
         registerActivityLifecycleCallbacks(new PicoBackButton());
 
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(this);
