@@ -18,7 +18,7 @@
     <string name="pico_stream_view_hint">The PC and its controls are on the screen in front.</string>
     <string name="pico_back">Back</string>
     <string name="pico_back_arrow">← Back</string>
-    <string name="pico_3d">3D</string>
+    <string name="pico_3d">3D and size</string>
     <string name="pico_keyboard">Keyboard</string>
     <string name="pico_right_click">Right click</string>
     <string name="pico_right_click_hint">The next pinch is a right click.</string>
@@ -29,4 +29,11 @@
     <string name="pico_settings">Settings</string>
     <string name="pico_add_pc">Add PC</string>
     <string name="pico_help">Help</string>
+    <string name="pico_click">Where a pinch clicks</string>
+    <string name="pico_click_seen">Right where you look</string>
+    <string name="pico_click_seen_when">Desktop, video player</string>
+    <string name="pico_click_whole">Over the whole PC screen</string>
+    <string name="pico_click_whole_when">Games drawn in 3D, 3D converter programs</string>
+    <string name="pico_screen">Screen</string>
+    <string name="pico_size">Screen size</string>
 </resources>

@@ -17,7 +17,7 @@
     <string name="pico_stream_view_hint">PC 화면과 조작은 앞의 화면에 있습니다.</string>
     <string name="pico_back">뒤로</string>
     <string name="pico_back_arrow">← 뒤로</string>
-    <string name="pico_3d">3D 방식</string>
+    <string name="pico_3d">3D·화면</string>
     <string name="pico_keyboard">키보드</string>
     <string name="pico_right_click">오른쪽 클릭</string>
     <string name="pico_right_click_hint">다음 꼬집기는 오른쪽 클릭입니다.</string>
@@ -60,4 +60,11 @@
     <string name="permission_launch_app">앱 실행</string>
     <string name="unlocking_or_starting">서버가 시작되거나 PC 잠금이 풀리는 중입니다. 잠시 기다려 주세요…</string>
     <string name="wrong_import_format">가져온 파일의 형식이 맞지 않습니다.</string>
+    <string name="pico_click">클릭 위치</string>
+    <string name="pico_click_seen">보이는 자리 그대로</string>
+    <string name="pico_click_seen_when">바탕 화면, 영상 플레이어</string>
+    <string name="pico_click_whole">PC 화면 전체 기준</string>
+    <string name="pico_click_whole_when">3D로 그려지는 게임, 3D 변환 프로그램</string>
+    <string name="pico_screen">화면</string>
+    <string name="pico_size">화면 크기</string>
 </resources>

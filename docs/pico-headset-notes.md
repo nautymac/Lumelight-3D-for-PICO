@@ -29,7 +29,14 @@ nautymac/DepthFlix, `app3d/picostereo`). Change it in one and copy it to the oth
 The first version was a tablet's screens in windows: the picture opened above one's head and an
 empty control window stood straight ahead. Now:
 
-- **The picture is straight ahead**, one 16:9 window in front of the app's own, covering it.
+- **The picture is straight ahead**, one 16:9 window in front of the app's own, covering it. It
+  opens 78 degrees wide (1600 dp) and goes from 52 to 105 in the 3D panel. PICO OS keeps a window's
+  apparent size when it is pushed away and limits how far it goes. Measured: it opens at
+  1.685 m, where 1920 dp are 88 degrees.
+- **Nothing to pick from lies over the picture.** For an open panel the picture shrinks and moves
+  aside (`PictureArea`), and a pinch on it closes the panel instead of clicking on the PC. With the
+  panel over the picture one could not tell which of the two a glance would hit (seen on the
+  headset).
 - **Under it is one small button.** A pinch on the picture is a click on the PC, so it cannot open
   a bar. The button unfolds into back, 3D, keyboard, right click (for the next pinch) and menu.
   Back closes an open panel first; with none open it ends the stream and returns to the apps. It
@@ -100,7 +107,9 @@ flat.
   pinch" into an ordinary pointer on the window; the screen reports it as a fraction of the
   picture and `Game.handleScreenPointer` sends the cursor there with the left button down
   until the pinch is let go. This ignores the touch mode setting on purpose. Left button
-  only for now. The self-test draws a ring where the pinch landed.
+  only for now. In side-by-side or top-and-bottom 3D one eye sees half of the PC's screen, so the
+  click goes to that half; for games that squeeze themselves into each half the 3D panel has
+  "over the whole PC screen" instead. The self-test draws a ring where the pinch landed.
 - The screen opens where PICO OS puts any window, straight ahead (`Placement.none`). Started
   before the app's window has been placed (a cold start straight into a stream) it comes out
   lower and tilted; from the app list it does not.

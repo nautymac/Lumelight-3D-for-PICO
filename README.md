@@ -35,10 +35,12 @@ One small *Menu* button sits under the picture. It unfolds into:
 | | |
 |---|---|
 | Back | closes an open panel; with none open, ends the stream and returns to the PC's apps. Programs on the PC keep running |
-| 3D | flat, side by side, top and bottom |
+| 3D and size | flat, side by side, top and bottom; where a pinch clicks in 3D; how large the screen is |
 | Keyboard | the headset's keyboard types on the PC |
 | Right click | makes the next pinch a right click |
 | Menu | quit the PC session, clipboard, special keys, task manager, performance figures |
+
+The picture moves aside while a menu is open and takes no clicks; pinch it to close the menu.
 
 ## Install
 

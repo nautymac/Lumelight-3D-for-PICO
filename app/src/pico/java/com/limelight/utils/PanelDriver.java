@@ -86,6 +86,14 @@ public final class PanelDriver {
     private int frameWidth;
     private int frameHeight;
 
+    // Where a pinch lands while the two halves of the PC's screen go to the two eyes. One eye
+    // then sees only half of that screen. On a desktop or in a video player the spot looked at
+    // is in that half; a game drawn in 3D squeezes itself into each half and still takes the
+    // mouse over the whole screen. The picture does not tell which, so the viewer does.
+    private static final String PREFS = "pico_screen";
+    private static final String CLICK_WHOLE = "click_whole_screen";
+    private boolean clickWhole;
+
     // The next pinch on the picture is a right click.
     private boolean rightClickNext;
 
@@ -96,6 +104,8 @@ public final class PanelDriver {
 
     private PanelDriver(Context context) {
         this.appContext = context.getApplicationContext();
+        clickWhole = appContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .getBoolean(CLICK_WHOLE, false);
     }
 
     /** A few lines for the debug report, in the same shape as the other drivers'. */
@@ -111,6 +121,9 @@ public final class PanelDriver {
             out.append("  2D to 3D     : ").append(driver.converting ? "asked for" : "off")
                     .append('\n');
             out.append("  3d wanted    : ").append(driver.threeD).append('\n');
+            out.append("  clicks       : ")
+                    .append(driver.clickWhole ? "over the whole PC screen" : "where one looks")
+                    .append('\n');
         }
         return out.toString();
     }
@@ -235,6 +248,11 @@ public final class PanelDriver {
         }
 
         @Override
+        public void onScreenVisible(boolean visible) {
+            // The stream's own activity is still there and is told the same by the system.
+        }
+
+        @Override
         public boolean onConverterFailed(String reason) {
             screenNote = "2D to 3D failed: " + reason;
             Log.w(TAG, "The headset's converter is not available: " + reason);
@@ -251,6 +269,13 @@ public final class PanelDriver {
         @Override
         public boolean onTouch(int action, float x, float y) {
             // A pinch on the picture is a direct mouse on the PC: click where one looks.
+            if (!converting && threeD && !clickWhole) {
+                if (layout == PicoScreen.LAYOUT_SBS) {
+                    x /= 2f;
+                } else if (layout == PicoScreen.LAYOUT_TB) {
+                    y /= 2f;
+                }
+            }
             Activity activity = activityRef.get();
             boolean handled = activity instanceof Game
                     && ((Game) activity).handleScreenPointer(action, x, y, rightClickNext);
@@ -386,8 +411,32 @@ public final class PanelDriver {
                     showLayouts();
                 }));
             }
+            if (shown != PicoScreen.LAYOUT_MONO) {
+                rows.add(PicoRow.header(text(R.string.pico_click)));
+                rows.add(PicoRow.option(text(R.string.pico_click_seen),
+                        text(R.string.pico_click_seen_when), !clickWhole, () -> setClickWhole(false)));
+                rows.add(PicoRow.option(text(R.string.pico_click_whole),
+                        text(R.string.pico_click_whole_when), clickWhole, () -> setClickWhole(true)));
+            }
         }
+        rows.add(PicoRow.header(text(R.string.pico_screen)));
+        rows.add(PicoRow.stepper(text(R.string.pico_size), current.getSizeText(),
+                () -> resize(-1), () -> resize(1)));
         current.showPanel(text(R.string.pico_3d), rows, null);
+    }
+
+    private void resize(int steps) {
+        if (screen != null) {
+            screen.changeSize(steps);
+            showLayouts();
+        }
+    }
+
+    private void setClickWhole(boolean whole) {
+        clickWhole = whole;
+        appContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+                .putBoolean(CLICK_WHOLE, whole).apply();
+        showLayouts();
     }
 
     /** The stream's menus and messages, on the screen instead of behind it. */
