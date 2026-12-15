@@ -1,0 +1,72 @@
+<p align="center">
+  <img src="app/src/main/res/mipmap-xxxhdpi/ic_launcher.png" width="128" alt="Lumelight 3D">
+</p>
+
+# Lumelight 3D for PICO
+
+[English](README.md) · **한국어**
+
+PC 화면을 PICO 헤드셋(PICO OS 6)으로 스트리밍해서 3D로 보는 앱입니다. Moonlight 기반이며
+[Artemis](https://github.com/ClassicOldSong/moonlight-android)에서 갈라져 나왔습니다. 받은 영상을 눈마다 절반씩 보여
+주는 화면에 바로 풉니다. 화면을 캡처하지 않습니다.
+
+> **만드는 중입니다.** PICO 에뮬레이터 6.3.0에서 연결 직전까지만 시험했습니다. 헤드셋에서 실제 스트리밍은 아직
+> 확인하지 않았습니다.
+
+## 필요한 것
+
+같은 네트워크에 [Sunshine](https://github.com/LizardByte/Sunshine)이나
+[Apollo](https://github.com/ClassicOldSong/Apollo)가 설치된 PC.
+
+## 3D
+
+설정 › 3D 설정에서 고릅니다.
+
+- **3D 소스 › 받은 그대로**: PC가 이미 3D를 보낼 때(입체로 만든 게임, 좌우 3D 영상). 좌우인지 상하인지는
+  **스트림의 3D 배치**나 스트리밍 중 막대에서 고릅니다.
+- **3D 소스 › 2D→3D**: 헤드셋이 평면 화면을 3D로 바꿉니다. 연결하기 전에 골라야 합니다.
+
+## 스트리밍 중
+
+PC 화면이 정면에 열립니다. **한 곳을 보고 꼬집으면 그 자리를 클릭합니다.** 꼬집은 채 움직이면 끌기입니다.
+
+화면 아래에 작은 **메뉴** 버튼이 하나 있고, 누르면 펼쳐집니다.
+
+| | |
+|---|---|
+| 뒤로 | 열린 패널을 닫습니다. 없으면 스트림을 끝내고 앱 목록으로 갑니다. PC의 프로그램은 계속 실행됩니다 |
+| 3D 방식 | 평면, 좌우 3D, 상하 3D |
+| 키보드 | 헤드셋 키보드로 PC에 입력합니다 |
+| 오른쪽 클릭 | 다음 꼬집기를 오른쪽 클릭으로 바꿉니다 |
+| 메뉴 | PC 세션 종료, 클립보드, 특수 키, 작업 관리자, 성능 표시 |
+
+## 설치
+
+아직 릴리스가 없습니다. 아래처럼 빌드한 뒤 `app/build/outputs/apk/nonRoot_gamePico/debug/`의 arm64 APK를
+설치합니다. 패키지 이름은 `com.limelight.pico.noirdebug`입니다.
+
+## 빌드
+
+JDK 17, Android SDK와 NDK, `git submodule update --init --recursive`가 필요합니다. 경로에 공백이 없어야 합니다.
+
+```
+gradlew :app:assembleNonRoot_gamePicoDebug
+```
+
+## 알려진 한계
+
+- 헤드셋의 2D→3D 변환 기능은 공개된 사용법이 없습니다. 헤드셋에 설치된 PICO 영상 플레이어 안의 기능을 불러
+  쓰고, 실패하면 평면으로 보여 줍니다. 에뮬레이터에서는 스스로 거부하기 때문에 아직 확인하지 못했습니다.
+- 꼬집기로는 왼쪽·오른쪽 클릭만 됩니다. 휠과 가운데 버튼은 없습니다.
+
+내부 구조는 [docs/pico-headset-notes.md](docs/pico-headset-notes.md)(영문)에 있습니다.
+
+## 관련 저장소
+
+Leia 태블릿용 같은 앱: [Lumelight 3D](https://github.com/nautymac/Lumelight-3D). 이 저장소는 거기서 시작했고 그
+빌드도 그대로 들어 있습니다.
+
+## 라이선스
+
+Moonlight, Artemis와 같은 GPL-3.0입니다. [LICENSE.txt](LICENSE.txt)를 보세요. 헤드셋 화면의 아이콘은 Material
+Icons(Apache 2.0)입니다.
