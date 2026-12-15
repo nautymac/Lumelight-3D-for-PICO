@@ -144,3 +144,14 @@ lands where the pinch was aimed).
 Not checked: a real stream (needs a paired PC), so also the pinch actually moving the PC's
 cursor; the converter producing pairs (needs a headset); input from a gamepad while the screen
 has the focus; decoder behaviour when the screen window is closed mid-stream.
+
+## Windows (2026-12-16)
+
+- PICO OS answers the app's icon with one more window whenever the first is out of sight, whatever the
+  launch mode says. `PicoStereo.OwnWindows` closes the new one and brings back what was open.
+- A hidden window is missing from the app's `AppTask` list; only `ActivityManager.moveTaskToFront` with its
+  number brings it back (`REORDER_TASKS`), and only while something of the app is in sight.
+- An app can neither read nor set a window's place. The stereo screen is therefore hidden, not closed, between
+  streams, and comes back where the viewer had left it. Quitting the app forgets the place; the size is kept.
+- "Usual size and place" changes the size at once and the place at the next connection, because the decoder
+  cannot move to another surface during a stream.

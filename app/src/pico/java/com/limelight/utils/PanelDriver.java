@@ -472,6 +472,12 @@ public final class PanelDriver {
         rows.add(PicoRow.header(text(R.string.pico_screen)));
         rows.add(PicoRow.stepper(text(R.string.pico_size), current.getSizeText(),
                 () -> resize(-1), () -> resize(1)));
+        rows.add(PicoRow.action(text(R.string.pico_reset_place), "", () -> {
+            // The decoder cannot be moved to another surface, so the place waits.
+            current.resetPlace(false);
+            current.showMessage(text(R.string.pico_reset_place_later));
+            showLayouts();
+        }));
         current.showPanel(text(R.string.pico_3d), rows, null);
     }
 

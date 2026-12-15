@@ -67,4 +67,6 @@
     <string name="pico_click_whole_when">3D로 그려지는 게임, 3D 변환 프로그램</string>
     <string name="pico_screen">화면</string>
     <string name="pico_size">화면 크기</string>
+    <string name="pico_reset_place">기본 크기와 위치로</string>
+    <string name="pico_reset_place_later">크기는 바로, 위치는 다음에 연결할 때 기본으로 돌아갑니다.</string>
 </resources>

@@ -36,4 +36,6 @@
     <string name="pico_click_whole_when">Games drawn in 3D, 3D converter programs</string>
     <string name="pico_screen">Screen</string>
     <string name="pico_size">Screen size</string>
+    <string name="pico_reset_place">Usual size and place</string>
+    <string name="pico_reset_place_later">The size is back now; the place will be the next time you connect.</string>
 </resources>
