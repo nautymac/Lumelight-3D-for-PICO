@@ -12,7 +12,6 @@
     <string name="render_mode_2d">받은 그대로 (PC가 3D를 보내거나 평면)</string>
     <string name="render_mode_3d_sbs">2D→3D (헤드셋이 변환)</string>
     <string name="pico_screen_closed">3D 화면을 닫아 스트림을 끝냈습니다.</string>
-    <string name="pico_converter_needs_restart">2D→3D를 쓸 수 없습니다. 3D 소스를 "받은 그대로"로 바꾸고 다시 연결하세요.</string>
 
     <string name="pico_stream_view_hint">PC 화면과 조작은 앞의 화면에 있습니다.</string>
     <string name="pico_back">뒤로</string>
@@ -22,9 +21,6 @@
     <string name="pico_right_click">오른쪽 클릭</string>
     <string name="pico_right_click_hint">다음 꼬집기는 오른쪽 클릭입니다.</string>
     <string name="pico_menu">메뉴</string>
-    <string name="pico_3d_show">3D로 보기</string>
-    <string name="pico_3d_converting">헤드셋이 평면 화면을 3D로 바꾸고 있습니다. 바꾸지 않으려면 연결을 끊고 설정의 3D 소스를 \"받은 그대로\"로 고르세요.</string>
-    <string name="pico_3d_explained">PC가 보내는 화면에 두 눈이 어떻게 들어 있는지 고르세요.</string>
     <string name="pico_settings">설정</string>
     <string name="pico_add_pc">PC 추가</string>
     <string name="pico_help">도움말</string>
@@ -68,5 +64,9 @@
     <string name="pico_screen">화면</string>
     <string name="pico_size">화면 크기</string>
     <string name="pico_reset_place">기본 크기와 위치로</string>
-    <string name="pico_reset_place_later">크기는 바로, 위치는 다음에 연결할 때 기본으로 돌아갑니다.</string>
+    <string name="pico_3d_flat_source">PC가 평면(2D)을 보낼 때</string>
+    <string name="pico_3d_pair_source">PC가 3D를 보낼 때</string>
+    <string name="pico_3d_convert">2D→3D 변환</string>
+    <string name="pico_3d_convert_how">헤드셋이 평면 화면을 3D로 바꿉니다</string>
+    <string name="pico_reconnect">화면을 바꾸지 못했습니다. 연결을 끊고 다시 연결하세요.</string>
 </resources>

@@ -3612,6 +3612,11 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
      * @param yFraction 0 at the top, 1 at the bottom
      * @param rightButton press the right button instead of the left; read when a pinch begins
      */
+    /** For a driver whose screen changes its surface mid-stream; null while there is none. */
+    public boolean moveVideo(android.view.Surface surface) {
+        return decoderRenderer != null && decoderRenderer.moveOutput(surface);
+    }
+
     public boolean handleScreenPointer(int action, float xFraction, float yFraction,
                                        boolean rightButton) {
         if (conn == null || !connected) {

@@ -13,7 +13,6 @@
     <string name="render_mode_2d">As sent (the PC sends 3D, or flat)</string>
     <string name="render_mode_3d_sbs">2D to 3D (the headset converts)</string>
     <string name="pico_screen_closed">The 3D screen was closed, so the stream was ended.</string>
-    <string name="pico_converter_needs_restart">2D to 3D is not available. Set 3D Source to \"As sent\" and connect again.</string>
 
     <string name="pico_stream_view_hint">The PC and its controls are on the screen in front.</string>
     <string name="pico_back">Back</string>
@@ -23,9 +22,6 @@
     <string name="pico_right_click">Right click</string>
     <string name="pico_right_click_hint">The next pinch is a right click.</string>
     <string name="pico_menu">Menu</string>
-    <string name="pico_3d_show">Show in 3D</string>
-    <string name="pico_3d_converting">The headset is turning the flat picture into 3D. To stop that, disconnect and set 3D Source to \"As sent\" in the settings.</string>
-    <string name="pico_3d_explained">How do the two eyes sit in the picture the PC sends?</string>
     <string name="pico_settings">Settings</string>
     <string name="pico_add_pc">Add PC</string>
     <string name="pico_help">Help</string>
@@ -37,5 +33,9 @@
     <string name="pico_screen">Screen</string>
     <string name="pico_size">Screen size</string>
     <string name="pico_reset_place">Usual size and place</string>
-    <string name="pico_reset_place_later">The size is back now; the place will be the next time you connect.</string>
+    <string name="pico_3d_flat_source">The PC sends a flat picture</string>
+    <string name="pico_3d_pair_source">The PC sends 3D</string>
+    <string name="pico_3d_convert">2D to 3D</string>
+    <string name="pico_3d_convert_how">The headset turns the flat picture into 3D</string>
+    <string name="pico_reconnect">The picture could not be changed. Disconnect and connect again.</string>
 </resources>

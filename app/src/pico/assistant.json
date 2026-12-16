@@ -6,7 +6,7 @@
                     {"name": "program", "type": "text", "required": false, "description": "要启动的程序名称，默认 Desktop（桌面）。The program to start; the desktop if left out."}]},
     {"name": "stop_streaming", "description": "Lumelight 3D：断开当前串流并返回列表，电脑上的程序继续运行。Stop the stream; programs on the computer keep running."},
     {"name": "set_3d_layout", "description": "Lumelight 3D：选择电脑画面中左右眼图像的排列方式。Choose how the two eyes sit in the computer's picture.",
-     "parameters": [{"name": "layout", "type": "text", "required": true, "choices": ["flat", "side_by_side", "top_and_bottom"], "description": "flat 平面 2D，side_by_side 左右 3D，top_and_bottom 上下 3D。"}]},
+     "parameters": [{"name": "layout", "type": "text", "required": true, "choices": ["flat", "side_by_side", "top_and_bottom", "convert_2d"], "description": "flat 平面 2D，side_by_side 左右 3D，top_and_bottom 上下 3D，convert_2d 由头显把平面画面转换成 3D。"}]},
     {"name": "set_screen_size", "description": "Lumelight 3D：调整串流画面的大小。Change how large the streamed picture is.",
      "parameters": [{"name": "size", "type": "text", "required": true, "choices": ["larger", "smaller", "largest", "smallest", "default"], "description": "larger 放大一级，smaller 缩小一级，largest 最大，smallest 最小，default 默认。"}]},
     {"name": "toggle_keyboard", "description": "Lumelight 3D：在串流中显示或隐藏头显键盘，用来在电脑上输入文字。Show or hide the headset's keyboard for typing on the computer."}

@@ -153,5 +153,13 @@ has the focus; decoder behaviour when the screen window is closed mid-stream.
   number brings it back (`REORDER_TASKS`), and only while something of the app is in sight.
 - An app can neither read nor set a window's place. The stereo screen is therefore hidden, not closed, between
   streams, and comes back where the viewer had left it. Quitting the app forgets the place; the size is kept.
-- "Usual size and place" changes the size at once and the place at the next connection, because the decoder
-  cannot move to another surface during a stream.
+- "Usual size and place" opens the window anew during the stream; see the next section.
+
+## Changing the picture during a stream (2026-12-16)
+
+- 2D to 3D is in the streaming menu ("3D and screen") and switches at once. The converter needs a surface of its own,
+  so the decoder is moved with `MediaCodec.setOutputSurface`; while neither surface is there it writes into an
+  `ImageReader` that throws the frames away (`MediaCodecDecoderRenderer.moveOutput`). No reconnection, no key frame.
+- What is picked there is written to the settings `render_mode_list` and `stereo_output_mode_list`.
+- Checked on the emulator, where the converter itself never starts. The move into the converter on the headset's own
+  decoder is not checked yet.

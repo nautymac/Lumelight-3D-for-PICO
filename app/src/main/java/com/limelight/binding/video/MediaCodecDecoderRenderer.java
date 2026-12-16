@@ -362,6 +362,49 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
         this.renderTarget = renderTarget;
     }
 
+    // Takes the frames while the stream has nowhere to show them, see moveOutput.
+    private android.media.ImageReader nowhere;
+    private boolean outputGone;
+
+    /**
+     * Moves the running stream to another surface, without a new connection or a new key frame.
+     *
+     * @param surface where to, or null while the old surface is gone and the new one is not there
+     * @return false if the decoder cannot do it; the picture then stays away
+     */
+    public synchronized boolean moveOutput(Surface surface) {
+        if (outputGone) {
+            return true;
+        }
+        if (surface == null) {
+            if (nowhere == null) {
+                nowhere = android.media.ImageReader.newInstance(16, 16,
+                        android.graphics.ImageFormat.PRIVATE, 3);
+                nowhere.setOnImageAvailableListener(reader -> {
+                    try (android.media.Image image = reader.acquireLatestImage()) {
+                        // Thrown away.
+                    } catch (RuntimeException e) {
+                        LimeLog.warning("Dropping a frame: " + e);
+                    }
+                }, new android.os.Handler(android.os.Looper.getMainLooper()));
+            }
+            surface = nowhere.getSurface();
+        }
+        renderTarget = surface;
+        MediaCodec decoder = videoDecoder;
+        if (decoder == null) {
+            // Not started yet; it will start on this surface.
+            return true;
+        }
+        try {
+            decoder.setOutputSurface(surface);
+            return true;
+        } catch (IllegalStateException | IllegalArgumentException e) {
+            LimeLog.warning("The decoder did not take the new surface: " + e);
+            return false;
+        }
+    }
+
     public MediaCodecDecoderRenderer(Activity activity, PreferenceConfiguration prefs,
                                      CrashListener crashListener, int consecutiveCrashCount,
                                      boolean meteredData, boolean requestedHdr, boolean invertResolution,
@@ -1643,7 +1686,14 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
 
     @Override
     public void cleanup() {
-        videoDecoder.release();
+        synchronized (this) {
+            videoDecoder.release();
+            outputGone = true;
+            if (nowhere != null) {
+                nowhere.close();
+                nowhere = null;
+            }
+        }
     }
 
     @Override

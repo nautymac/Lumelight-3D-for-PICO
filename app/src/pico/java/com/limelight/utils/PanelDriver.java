@@ -3,6 +3,7 @@ package com.limelight.utils;
 import android.app.Activity;
 import android.content.Context;
 import android.os.SystemClock;
+import android.preference.PreferenceManager;
 import android.util.Log;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
@@ -51,9 +52,10 @@ import java.util.List;
  *   3D Source (render_mode)        : 0 as sent, anything else = the headset converts a flat
  *                                    stream into a pair
  *
- * The decoder is given its surface once, before the connection starts, and keeps it for the
- * whole stream. So the converter is chosen when the stream starts; the eye layout, which is
- * only a property of how the surface is shown, can change at any time.
+ * Both can change while the stream runs. The eye layout is only a property of how the surface is
+ * shown. The converter needs a surface of its own, so the decoder is moved to it, by way of a
+ * surface that shows nothing for the moment in between (MediaCodecDecoderRenderer.moveOutput).
+ * What the viewer picks during a stream is written back to the settings.
  */
 public final class PanelDriver {
 
@@ -85,6 +87,7 @@ public final class PanelDriver {
     private int layout = PicoScreen.LAYOUT_MONO;
     private int frameWidth;
     private int frameHeight;
+    private float frameRate = 60f;
 
     // Where a pinch lands while the two halves of the PC's screen go to the two eyes. One eye
     // then sees only half of that screen. On a desktop or in a video player the spot looked at
@@ -153,8 +156,7 @@ public final class PanelDriver {
 
     public static final int CHOSEN = 0;
     public static final int NO_STREAM = 1;
-    public static final int CONVERTING = 2;
-    public static final int UNKNOWN = 3;
+    public static final int UNKNOWN = 2;
 
     /** The screen of the stream that is up, or null. */
     public static PicoScreen activeScreen() {
@@ -175,28 +177,51 @@ public final class PanelDriver {
         if (current == null) {
             return NO_STREAM;
         }
-        int wanted;
         switch (name) {
             case "flat":
-                wanted = PicoScreen.LAYOUT_MONO;
+                instance.choose(PicoScreen.LAYOUT_MONO, false);
                 break;
             case "side_by_side":
-                wanted = PicoScreen.LAYOUT_SBS;
+                instance.choose(PicoScreen.LAYOUT_SBS, false);
                 break;
             case "top_and_bottom":
-                wanted = PicoScreen.LAYOUT_TB;
+                instance.choose(PicoScreen.LAYOUT_TB, false);
+                break;
+            case "convert_2d":
+                instance.choose(PicoScreen.LAYOUT_MONO, true);
                 break;
             default:
                 return UNKNOWN;
         }
-        if (instance.converting) {
-            return CONVERTING;
-        }
-        instance.layout = wanted;
-        instance.threeD = true;
-        current.setLayout(wanted);
-        instance.apply3D();
         return CHOSEN;
+    }
+
+    /** Shows the stream in another way from now on, also the next time. Main thread. */
+    private void choose(int wanted, boolean convert) {
+        PicoScreen current = screen;
+        if (current == null) {
+            return;
+        }
+        PreferenceManager.getDefaultSharedPreferences(appContext).edit()
+                .putString("render_mode_list", convert ? "1" : "0")
+                .putString("stereo_output_mode_list", wanted == PicoScreen.LAYOUT_SBS ? "1"
+                        : wanted == PicoScreen.LAYOUT_TB ? "2" : "0")
+                .apply();
+        boolean other = convert != converting;
+        layout = wanted;
+        converting = convert;
+        threeD = true;
+        if (other) {
+            current.reconfigure(config());
+        } else {
+            current.setLayout(wanted);
+        }
+        apply3D();
+    }
+
+    private PicoScreen.Config config() {
+        return new PicoScreen.Config(frameWidth, frameHeight,
+                eyeAspect(frameWidth, frameHeight, layout), layout, converting, false, frameRate);
     }
 
     /** Always: on a headset the picture is on the stereo screen for every stream. */
@@ -224,10 +249,8 @@ public final class PanelDriver {
             surfaceDelivered = false;
             threeD = true;
 
-            PicoScreen.Config config = new PicoScreen.Config(
-                    width, height, eyeAspect(width, height, layout), layout,
-                    converting, false, prefs.fps > 0 ? prefs.fps : 60f);
-            screen = PicoStereo.open(context, config, new ScreenListener(listener));
+            frameRate = prefs.fps > 0 ? prefs.fps : 60f;
+            screen = PicoStereo.open(context, config(), new ScreenListener(listener));
             screenNote = "opened for " + width + "x" + height + ", " + layoutName(layout)
                     + (converting ? ", 2D to 3D asked for" : "");
             Log.i(TAG, "Stereo screen " + screenNote);
@@ -272,8 +295,13 @@ public final class PanelDriver {
         @Override
         public void onSurfaceReady(Surface surface, int width, int height) {
             if (surfaceDelivered) {
-                // The decoder keeps the surface it was started with; a second one has no taker.
-                Log.w(TAG, "A second surface arrived mid-stream and was ignored");
+                Game game = game();
+                if (game == null || !game.moveVideo(surface)) {
+                    Log.w(TAG, "The stream could not be moved to the new surface");
+                    if (screen != null) {
+                        screen.showStatus(text(R.string.pico_reconnect));
+                    }
+                }
                 return;
             }
             surfaceDelivered = true;
@@ -282,7 +310,9 @@ public final class PanelDriver {
 
         @Override
         public void onSurfaceLost() {
-            // Only happens on the way out: closing the screen ends the stream (below).
+            if (surfaceDelivered && game() != null) {
+                game().moveVideo(null);
+            }
         }
 
         @Override
@@ -306,14 +336,12 @@ public final class PanelDriver {
         public boolean onConverterFailed(String reason) {
             screenNote = "2D to 3D failed: " + reason;
             Log.w(TAG, "The headset's converter is not available: " + reason);
-            Activity activity = activityRef.get();
-            if (activity != null && surfaceDelivered) {
-                Toast.makeText(activity, R.string.pico_converter_needs_restart,
-                        Toast.LENGTH_LONG).show();
+            // The screen says so itself and carries on flat; the wish stays in the settings.
+            converting = false;
+            if (screen != null && screen.isPanelOpen()) {
+                showLayouts();
             }
-            // Before the first surface the screen simply carries on flat. After it, the
-            // decoder cannot be moved, so the stream is left as it is.
-            return false;
+            return true;
         }
 
         @Override
@@ -438,47 +466,41 @@ public final class PanelDriver {
             return;
         }
         List<PicoRow> rows = new ArrayList<>();
-        if (converting) {
-            rows.add(PicoRow.text(text(R.string.pico_3d_converting)));
-            rows.add(PicoRow.toggle(text(R.string.pico_3d_show), threeD, () -> {
-                threeD = !threeD;
-                apply3D();
-                showLayouts();
-            }));
-        } else {
-            rows.add(PicoRow.text(text(R.string.pico_3d_explained)));
-            int[][] choices = {
-                    {PicoScreen.LAYOUT_MONO, R.string.stereo_output_sbs},
-                    {PicoScreen.LAYOUT_SBS, R.string.stereo_output_interlaced_2v},
-                    {PicoScreen.LAYOUT_TB, R.string.stereo_output_interlaced_4v}};
-            int shown = threeD ? layout : PicoScreen.LAYOUT_MONO;
-            for (int[] choice : choices) {
-                rows.add(PicoRow.option(text(choice[1]), choice[0] == shown, () -> {
-                    layout = choice[0];
-                    threeD = true;
-                    current.setLayout(layout);
-                    apply3D();
-                    showLayouts();
-                }));
-            }
-            if (shown != PicoScreen.LAYOUT_MONO) {
-                rows.add(PicoRow.header(text(R.string.pico_click)));
-                rows.add(PicoRow.option(text(R.string.pico_click_seen),
-                        text(R.string.pico_click_seen_when), !clickWhole, () -> setClickWhole(false)));
-                rows.add(PicoRow.option(text(R.string.pico_click_whole),
-                        text(R.string.pico_click_whole_when), clickWhole, () -> setClickWhole(true)));
-            }
+        // 3D can be off altogether (a key on a controller does that); the picture is flat then.
+        int shown = threeD ? layout : PicoScreen.LAYOUT_MONO;
+        boolean shownConverted = threeD && converting;
+        rows.add(PicoRow.header(text(R.string.pico_3d_flat_source)));
+        rows.add(layoutRow(R.string.stereo_output_sbs, 0,
+                shown == PicoScreen.LAYOUT_MONO && !shownConverted, PicoScreen.LAYOUT_MONO, false));
+        rows.add(layoutRow(R.string.pico_3d_convert, R.string.pico_3d_convert_how,
+                shownConverted, PicoScreen.LAYOUT_MONO, true));
+        rows.add(PicoRow.header(text(R.string.pico_3d_pair_source)));
+        rows.add(layoutRow(R.string.stereo_output_interlaced_2v, 0,
+                shown == PicoScreen.LAYOUT_SBS, PicoScreen.LAYOUT_SBS, false));
+        rows.add(layoutRow(R.string.stereo_output_interlaced_4v, 0,
+                shown == PicoScreen.LAYOUT_TB, PicoScreen.LAYOUT_TB, false));
+        if (shown != PicoScreen.LAYOUT_MONO) {
+            rows.add(PicoRow.header(text(R.string.pico_click)));
+            rows.add(PicoRow.option(text(R.string.pico_click_seen),
+                    text(R.string.pico_click_seen_when), !clickWhole, () -> setClickWhole(false)));
+            rows.add(PicoRow.option(text(R.string.pico_click_whole),
+                    text(R.string.pico_click_whole_when), clickWhole, () -> setClickWhole(true)));
         }
         rows.add(PicoRow.header(text(R.string.pico_screen)));
         rows.add(PicoRow.stepper(text(R.string.pico_size), current.getSizeText(),
                 () -> resize(-1), () -> resize(1)));
         rows.add(PicoRow.action(text(R.string.pico_reset_place), "", () -> {
-            // The decoder cannot be moved to another surface, so the place waits.
-            current.resetPlace(false);
-            current.showMessage(text(R.string.pico_reset_place_later));
-            showLayouts();
+            current.closePanel();
+            current.resetPlace();
         }));
         current.showPanel(text(R.string.pico_3d), rows, null);
+    }
+
+    private PicoRow layoutRow(int label, int explanation, boolean on, int wanted, boolean convert) {
+        return PicoRow.option(text(label), explanation == 0 ? "" : text(explanation), on, () -> {
+            choose(wanted, convert);
+            showLayouts();
+        });
     }
 
     private void resize(int steps) {

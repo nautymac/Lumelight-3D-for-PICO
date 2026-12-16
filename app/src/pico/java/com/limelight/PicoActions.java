@@ -33,10 +33,8 @@ final class PicoActions {
             switch (PanelDriver.chooseLayout(a.text("layout"))) {
                 case PanelDriver.CHOSEN:
                     return "Done.";
-                case PanelDriver.CONVERTING:
-                    throw new Refusal("The headset is converting this stream to 3D, so it has no such layout.");
                 case PanelDriver.UNKNOWN:
-                    throw new Refusal("Choose flat, side_by_side or top_and_bottom.");
+                    throw new Refusal("Choose flat, side_by_side, top_and_bottom or convert_2d.");
                 default:
                     throw nothingStreams();
             }
