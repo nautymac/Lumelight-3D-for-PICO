@@ -2,6 +2,7 @@ package com.limelight;
 
 import android.app.Activity;
 import android.app.Application;
+import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
@@ -89,6 +90,13 @@ final class PicoBackButton implements Application.ActivityLifecycleCallbacks {
 
     @Override
     public void onActivityCreated(Activity activity, Bundle state) {
+        // The settings and shortcuts go back to the PC list of the other devices. A pairing that
+        // was asked for by a link is still its business.
+        if (activity instanceof PcView && !activity.getIntent().hasExtra("hostname")) {
+            activity.startActivity(new Intent(activity, PicoHome.class)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
+            activity.finish();
+        }
     }
 
     @Override

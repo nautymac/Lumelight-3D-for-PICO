@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_tab_pcs">내 PC</string>
+    <string name="home_tab_settings">설정</string>
+    <string name="home_cancel">취소</string>
+    <string name="home_close">닫기</string>
+    <string name="home_back">뒤로</string>
+    <string name="home_more">더 보기</string>
+    <string name="home_add_pc">PC 추가</string>
+    <string name="home_searching">이 네트워크에서 PC를 찾고 있습니다…\nPC에서 Sunshine이나 Apollo를 켜거나, 주소로 추가하세요.</string>
+    <string name="home_loading">PC에서 목록을 받고 있습니다…</string>
+    <string name="home_running">실행 중</string>
+</resources>

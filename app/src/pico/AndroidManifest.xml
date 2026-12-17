@@ -2,16 +2,44 @@
 <!--
     Extras for PICO headsets (PICO OS 6).
 
-    The app keeps its ordinary activities; PICO OS shows them as flat windows. The one thing
-    added is the stereo screen window, which comes with the :picostereo module (its activity
-    and its <queries> are in that module's manifest). The application class is swapped for one
-    that registers that window when the process starts.
+    The app starts with a window of the headset's own kind (PicoHome, drawn by the :picohome
+    module) instead of PcView; its other activities are ordinary ones that PICO OS shows as flat
+    windows. The stereo screen window comes with the :picostereo module (its activity and its
+    <queries> are in that module's manifest). The application class is swapped for one that
+    registers both windows when the process starts.
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
     <application
         android:name="com.limelight.PicoApplication"
-        tools:replace="android:name" />
+        tools:replace="android:name">
+
+        <activity android:name="com.limelight.PcView">
+            <intent-filter tools:node="removeAll" />
+        </activity>
+
+        <!-- The Spatial SDK decides the launchMode. -->
+        <activity
+            android:name="com.limelight.PicoHome"
+            android:configChanges="screenLayout|screenSize|smallestScreenSize|orientation|keyboard|keyboardHidden|navigation"
+            android:exported="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar.Fullscreen">
+            <meta-data android:name="pico.spatial.windowcontainer.id" android:value="LumelightHome" />
+            <!-- 1: a flat window -->
+            <meta-data android:name="pico.spatial.windowcontainer.style" android:value="1" />
+            <meta-data android:name="pico.spatial.windowcontainer.defaultsize" android:value="1280x800" />
+            <meta-data android:name="pico.spatial.windowcontainer.defaultsize.unit" android:value="dp" />
+            <meta-data android:name="pico.spatial.windowcontainer.resizetype" android:value="1" />
+            <meta-data android:name="pico.spatial.windowcontainer.resizerestriction" android:value="0" />
+            <meta-data android:name="pico.spatial.windowcontainer.worldscaletype" android:value="1" />
+            <meta-data android:name="pico.spatial.windowcontainer.captionbar" android:value="0" />
+            <meta-data android:name="pico.spatial.windowcontainer.materialbackground" android:value="1" />
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
 
 </manifest>

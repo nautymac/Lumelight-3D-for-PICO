@@ -7,7 +7,7 @@ import android.os.LocaleList;
 import androidx.preference.PreferenceManager;
 
 import com.limelight.preferences.PreferenceConfiguration;
-import com.nautymac.picostereo.PicoStereo;
+import com.nautymac.lumelight.home.PicoHomeWindow;
 
 /**
  * PICO build: the same application, plus the headset's stereo screen window registered with
@@ -27,7 +27,7 @@ public class PicoApplication extends ArtemisApplication {
     @Override
     public void onCreate() {
         super.onCreate();
-        PicoStereo.install(this);
+        PicoHomeWindow.install(this);
         PicoActions.register(this);
         registerActivityLifecycleCallbacks(new PicoBackButton());
 

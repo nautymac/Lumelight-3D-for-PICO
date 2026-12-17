@@ -195,8 +195,9 @@ android {
         // display, so nothing is woven. The stream is decoded into a surface of the headset's
         // stereo screen window (the :picostereo module, PICO Spatial SDK), which shows the
         // left half of each frame to the left eye and the right half to the right. A flat
-        // stream can be turned into a pair by the headset's own 2D-to-3D converter. The app's
-        // own screens stay ordinary Android activities, which PICO OS shows as flat windows.
+        // stream can be turned into a pair by the headset's own 2D-to-3D converter. The first
+        // window is the headset's own kind (:picohome); the long settings, profiles and help stay
+        // ordinary Android activities, which PICO OS shows as flat windows.
         pico {
             dimension "panel"
             // Not a Leia panel, but the same answer to what LEIA_BUILD asks: the column
@@ -406,6 +407,8 @@ dependencies {
     // PICO headsets: the stereo screen window and the bridge to the headset's own 2D-to-3D
     // converter. Kotlin and Compose live in that module only.
     picoImplementation project(':picostereo')
+    // And the first window: the PCs and what is on them, in the headset's own style.
+    picoImplementation project(':picohome')
 
     // Unit test dependencies
     testImplementation 'junit:junit:4.13.2'

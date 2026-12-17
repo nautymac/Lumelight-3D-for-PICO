@@ -49,6 +49,11 @@ empty control window stood straight ahead. Now:
   device behaves as before.
 - The menu leaves out what works on the activity's own window (zoom, on-screen buttons, touch
   modes, rotation).
+- **The first window is the headset's own kind** (`PicoHome` on `:picohome`, SpatialUI on glass): the
+  PCs, what is on one of them, and the settings one changes often. It does the work of `PcView` and
+  `AppView`, which stay for shortcuts and links; whatever opens `PcView` ends up in `PicoHome`
+  (`PicoBackButton`). Questions and messages go through `HomeUi`, never through Android's dialogs.
+  The long settings, profiles and help are still ordinary Android screens.
 - **Every screen but the first has a back button** (`PicoBackButton`). A headset window has
   neither Android's back button nor its gesture.
 - The PC and app lists and the settings use larger copies of their layouts in `src/pico/res`.
