@@ -33,6 +33,16 @@
     <string name="pico_screen">Screen</string>
     <string name="pico_size">Screen size</string>
     <string name="pico_reset_place">Usual size and place</string>
+    <string name="pico_rewind">Rewind</string>
+    <string name="pico_play">Play or pause</string>
+    <string name="pico_forward">Fast forward</string>
+    <string name="pico_skip_intro">Skip the intro</string>
+    <string name="pico_fullscreen">Full screen</string>
+    <string name="pico_drag">Drag</string>
+    <string name="pico_drag_on">Pinch and move now drags.</string>
+    <string name="pico_drag_off">Pinch and move now scrolls.</string>
+    <string name="pico_bar">Menu</string>
+    <string name="pico_video_buttons">Video buttons</string>
     <string name="pico_hold_hint">Hold a pinch on the picture for the menu.</string>
     <string name="pico_3d_pair_source">When the PC sends 3D</string>
     <string name="pico_depth">3D depth</string>

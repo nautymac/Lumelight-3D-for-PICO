@@ -28,7 +28,7 @@ Settings › 3D Settings:
 
 ## While streaming
 
-The PC opens straight ahead. **Look at a spot and pinch to click there.** Pinch and move to drag.
+The PC opens straight ahead. **Look at a spot and pinch to click there.** Pinch and move to scroll.
 
 **Hold a pinch still on the picture** and the menu comes up under it. Do it again, or leave it for some eight
 seconds, and it goes away.
@@ -36,8 +36,10 @@ seconds, and it goes away.
 | | |
 |---|---|
 | Back | closes an open panel; with none open, ends the stream and returns to the PC's apps. Programs on the PC keep running |
+| Rewind · Play or pause · Fast forward · Skip the intro · Full screen | press the keys of Netflix and YouTube on the PC (←, space, →, S, F). The video's window has to be in front there. Can be hidden in the settings |
 | Keyboard | the headset's keyboard types on the PC |
 | Right click | makes the next pinch a right click |
+| Drag | while on, pinch and move drags with the mouse instead of scrolling |
 | PC menu | quit the PC session, clipboard, special keys, task manager, performance figures |
 | Settings | 2D to 3D and its depth, side by side, top and bottom, flat; where a pinch clicks in 3D; how large the screen is |
 

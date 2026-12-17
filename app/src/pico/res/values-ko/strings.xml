@@ -64,6 +64,16 @@
     <string name="pico_screen">화면</string>
     <string name="pico_size">화면 크기</string>
     <string name="pico_reset_place">기본 크기와 위치로</string>
+    <string name="pico_rewind">뒤로 감기</string>
+    <string name="pico_play">재생·멈춤</string>
+    <string name="pico_forward">앞으로 감기</string>
+    <string name="pico_skip_intro">오프닝 건너뛰기</string>
+    <string name="pico_fullscreen">전체 화면</string>
+    <string name="pico_drag">끌기</string>
+    <string name="pico_drag_on">이제 꼬집고 움직이면 끌기입니다.</string>
+    <string name="pico_drag_off">이제 꼬집고 움직이면 스크롤입니다.</string>
+    <string name="pico_bar">메뉴</string>
+    <string name="pico_video_buttons">영상 조작 버튼</string>
     <string name="pico_hold_hint">화면을 꼬집고 있으면 메뉴가 나옵니다.</string>
     <string name="pico_3d_pair_source">PC가 3D를 보낼 때</string>
     <string name="pico_depth">3D 깊이</string>

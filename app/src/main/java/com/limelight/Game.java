@@ -3591,6 +3591,28 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         return handleMotionEvent(view, event);
     }
 
+    /**
+     * Turns the wheel over a spot on the picture, given as in {@link #handleScreenPointer}.
+     *
+     * @param up    how far, in 120ths of a notch; negative is down
+     * @param right the same to the side
+     */
+    public boolean handleScreenScroll(float xFraction, float yFraction, short up, short right) {
+        if (conn == null || !connected) {
+            return false;
+        }
+        final short reference = 16383;
+        conn.sendMousePosition((short) Math.round(Math.max(0f, Math.min(1f, xFraction)) * reference),
+                (short) Math.round(Math.max(0f, Math.min(1f, yFraction)) * reference), reference, reference);
+        if (up != 0) {
+            conn.sendMouseHighResScroll(up);
+        }
+        if (right != 0) {
+            conn.sendMouseHighResHScroll(right);
+        }
+        return true;
+    }
+
     private boolean screenPointerDown = false;
     private byte screenPointerButton = MouseButtonPacket.BUTTON_LEFT;
 

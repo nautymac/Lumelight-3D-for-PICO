@@ -39,8 +39,9 @@ empty control window stood straight ahead. Now:
   headset).
 - **Under it is the same bar as in DepthFlix**, gone while it is not used. A short pinch on the
   picture is a click on the PC, so a pinch that is *held still* (0.6 s) brings the bar and sends it
-  away (`PicoScreen.BAR_HOLD`). The bar has back, keyboard, right click (for the next pinch), the
-  PC's menu and settings; 3D and the screen size are in the settings panel. Back closes an open panel
+  away (`PicoScreen.BAR_HOLD`). The bar has back, the keys of a video
+  (left, space, right, S, F), keyboard, right click (for the next pinch), drag, the PC's menu and
+  settings; 3D and the screen size are in the settings panel. Back closes an open panel
   first; with none open it ends the stream and returns to the apps.
 - **Nothing may be shown on the activity while a stream is open**: a dialog or toast there is
   behind the picture. `StreamOverlay` carries the menu, questions, errors, progress, toasts and
@@ -116,7 +117,8 @@ flat.
   picture and `Game.handleScreenPointer` sends the cursor there with the left button down
   until the pinch is let go. The button goes down only once the pinch is let go or moves (24 dp),
   because until then it may be one that is held for the bar; a mouse button cannot be held without
-  moving. This ignores the touch mode setting on purpose. Left button
+  moving. A pinch that moves turns the wheel (`PinchScroll`, one direction at a time) unless the
+  bar's drag button is on. This ignores the touch mode setting on purpose. Left button
   only for now. In side-by-side or top-and-bottom 3D one eye sees half of the PC's screen, so the
   click goes to that half; for games that squeeze themselves into each half the 3D panel has
   "over the whole PC screen" instead. The self-test draws a ring where the pinch landed.

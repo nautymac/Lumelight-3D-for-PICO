@@ -2,6 +2,9 @@ package com.limelight.utils;
 
 import android.app.Activity;
 import android.content.Context;
+import android.content.SharedPreferences;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.SystemClock;
 import android.preference.PreferenceManager;
 import android.util.Log;
@@ -13,6 +16,7 @@ import android.widget.Toast;
 
 import com.limelight.Game;
 import com.limelight.R;
+import com.limelight.binding.input.KeyboardTranslator;
 import com.limelight.preferences.PreferenceConfiguration;
 import com.limelight.ui.StreamContainer;
 import com.limelight.ui.StreamOverlay;
@@ -25,7 +29,6 @@ import com.nautymac.picostereo.PicoStereo;
 import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
 
 /**
@@ -101,6 +104,15 @@ public final class PanelDriver {
     // The next pinch on the picture is a right click.
     private boolean rightClickNext;
 
+    // What a pinch that moves does: it scrolls, or it drags with the mouse button down.
+    private static final String PINCH_DRAGS = "pinch_drags";
+    private boolean pinchDrags;
+    private final PinchScroll pinchScroll = new PinchScroll();
+
+    // Buttons for a video on the PC, by the keys that Netflix and YouTube share.
+    private static final String VIDEO_BUTTONS = "video_buttons";
+    private boolean videoButtons;
+
     // 3D on/off. Game switches it off on its way through onPause; see onPause below.
     private boolean threeD = true;
     private boolean threeDBeforeLastOff = true;
@@ -108,8 +120,13 @@ public final class PanelDriver {
 
     private PanelDriver(Context context) {
         this.appContext = context.getApplicationContext();
-        clickWhole = appContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-                .getBoolean(CLICK_WHOLE, false);
+        clickWhole = prefs().getBoolean(CLICK_WHOLE, false);
+        pinchDrags = prefs().getBoolean(PINCH_DRAGS, false);
+        videoButtons = prefs().getBoolean(VIDEO_BUTTONS, true);
+    }
+
+    private SharedPreferences prefs() {
+        return appContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
     }
 
     /** A few lines for the debug report, in the same shape as the other drivers'. */
@@ -356,6 +373,13 @@ public final class PanelDriver {
                     y /= 2f;
                 }
             }
+            if (!pinchDrags) {
+                return pinchScroll.onTouch(action, x, y);
+            }
+            return click(action, x, y);
+        }
+
+        private boolean click(int action, float x, float y) {
             Activity activity = activityRef.get();
             boolean handled = activity instanceof Game
                     && ((Game) activity).handleScreenPointer(action, x, y, rightClickNext);
@@ -411,6 +435,73 @@ public final class PanelDriver {
         }
     }
 
+    /**
+     * A pinch that moves turns the wheel, and what is under it goes along with the hand; one that
+     * does not is a click.
+     */
+    private final class PinchScroll {
+        // From edge to edge of the picture, in 120ths of a notch. A browser moves a page of 1080
+        // lines by about 1300; an arm held up should not have to go that far.
+        private static final float WHOLE_PICTURE = 2600f;
+        private static final long PRESS_MS = 50;
+
+        private float startX;
+        private float startY;
+        private float lastX;
+        private float lastY;
+        private boolean moved;
+        private boolean sideways;
+
+        boolean onTouch(int action, float x, float y) {
+            Game game = game();
+            if (game == null) {
+                return false;
+            }
+            switch (action) {
+                case MotionEvent.ACTION_DOWN:
+                    startX = lastX = x;
+                    startY = lastY = y;
+                    moved = false;
+                    return true;
+                case MotionEvent.ACTION_MOVE:
+                    if (!moved) {
+                        if (x == startX && y == startY) {
+                            return true;
+                        }
+                        moved = true;
+                        // One way only, or a page would sway while it is read.
+                        sideways = Math.abs(x - startX) > Math.abs(y - startY);
+                    }
+                    short up = sideways ? 0 : (short) ((y - lastY) * WHOLE_PICTURE);
+                    short right = sideways ? (short) ((lastX - x) * WHOLE_PICTURE) : 0;
+                    if (up == 0 && right == 0) {
+                        return true;
+                    }
+                    lastX = x;
+                    lastY = y;
+                    return game.handleScreenScroll(startX, startY, up, right);
+                case MotionEvent.ACTION_UP:
+                    if (moved) {
+                        Log.i(TAG, "pinch scrolled " + (sideways ? "sideways " + (startX - x)
+                                : "up " + (y - startY)) + " of the picture");
+                        return true;
+                    }
+                    Log.i(TAG, "pinch clicked" + (rightClickNext ? " right" : ""));
+                    final boolean rightButton = rightClickNext;
+                    game.handleScreenPointer(MotionEvent.ACTION_DOWN, startX, startY, rightButton);
+                    new Handler(Looper.getMainLooper()).postDelayed(() ->
+                            game.handleScreenPointer(MotionEvent.ACTION_UP, startX, startY, rightButton), PRESS_MS);
+                    if (rightClickNext) {
+                        rightClickNext = false;
+                        updateBar();
+                    }
+                    return true;
+                default:
+                    return true;
+            }
+        }
+    }
+
     private String text(int id) {
         return appContext.getString(id);
     }
@@ -424,9 +515,18 @@ public final class PanelDriver {
         if (current == null) {
             return;
         }
-        List<PicoButton> back = Collections.singletonList(
-                new PicoButton(PicoIcons.BACK, text(R.string.pico_back), true, this::goBack));
-        List<PicoButton> rest = Arrays.asList(
+        List<PicoButton> back = new ArrayList<>();
+        back.add(new PicoButton(PicoIcons.BACK, text(R.string.pico_back), true, this::goBack));
+        List<PicoButton> rest = new ArrayList<>();
+        if (videoButtons) {
+            back.add(keyButton(PicoIcons.REWIND, R.string.pico_rewind, KeyboardTranslator.VK_LEFT, true));
+            back.add(keyButton(PicoIcons.PLAY_PAUSE, R.string.pico_play, KeyboardTranslator.VK_SPACE, false));
+            back.add(keyButton(PicoIcons.FORWARD, R.string.pico_forward, KeyboardTranslator.VK_RIGHT, true));
+            rest.add(keyButton(PicoIcons.NEXT, R.string.pico_skip_intro, KeyboardTranslator.VK_S, false));
+            rest.add(keyButton(PicoIcons.FULLSCREEN, R.string.pico_fullscreen,
+                    KeyboardTranslator.VK_A + ('F' - 'A'), false));
+        }
+        rest.addAll(Arrays.asList(
                 new PicoButton(PicoIcons.KEYBOARD, text(R.string.pico_keyboard), false,
                         current::toggleKeyboard),
                 new PicoButton(PicoIcons.RIGHT_CLICK, text(R.string.pico_right_click), false, () -> {
@@ -436,6 +536,12 @@ public final class PanelDriver {
                         current.showMessage(text(R.string.pico_right_click_hint));
                     }
                 }, rightClickNext),
+                new PicoButton(PicoIcons.DRAG, text(R.string.pico_drag), false, () -> {
+                    pinchDrags = !pinchDrags;
+                    prefs().edit().putBoolean(PINCH_DRAGS, pinchDrags).apply();
+                    updateBar();
+                    current.showMessage(text(pinchDrags ? R.string.pico_drag_on : R.string.pico_drag_off));
+                }, pinchDrags),
                 new PicoButton(PicoIcons.MENU, text(R.string.pico_menu), false, this::showMenu),
                 new PicoButton(PicoIcons.SETTINGS, text(R.string.pico_settings), true, () -> {
                     if (current.isPanelOpen()) {
@@ -443,8 +549,18 @@ public final class PanelDriver {
                     } else {
                         showSettings();
                     }
-                }));
+                })));
         current.setBar(PicoScreen.BAR_HOLD, back, rest);
+    }
+
+    /** Presses a key on the PC; it goes to the window that is in front there. */
+    private PicoButton keyButton(int icon, int label, int key, boolean repeats) {
+        return new PicoButton(icon, text(label), false, () -> {
+            if (game() != null) {
+                game().sendKeys(new short[]{(short) key});
+                Log.i(TAG, "key " + key + " for the PC");
+            }
+        }, false, repeats);
     }
 
     private Game game() {
@@ -506,6 +622,13 @@ public final class PanelDriver {
         rows.add(PicoRow.action(text(R.string.pico_reset_place), "", () -> {
             current.closePanel();
             current.resetPlace();
+        }));
+        rows.add(PicoRow.header(text(R.string.pico_bar)));
+        rows.add(PicoRow.toggle(text(R.string.pico_video_buttons), videoButtons, () -> {
+            videoButtons = !videoButtons;
+            prefs().edit().putBoolean(VIDEO_BUTTONS, videoButtons).apply();
+            updateBar();
+            showSettings();
         }));
         current.showPanel(text(R.string.pico_settings), rows, null);
     }
