@@ -95,6 +95,7 @@ public final class PanelDriver {
     // mouse over the whole screen. The picture does not tell which, so the viewer does.
     private static final String PREFS = "pico_screen";
     private static final String CLICK_WHOLE = "click_whole_screen";
+    private static final String CONVERT_DEPTH = "convert_depth";
     private boolean clickWhole;
 
     // The next pinch on the picture is a right click.
@@ -251,6 +252,7 @@ public final class PanelDriver {
 
             frameRate = prefs.fps > 0 ? prefs.fps : 60f;
             screen = PicoStereo.open(context, config(), new ScreenListener(listener));
+            screen.setDepth(convertDepth());
             screenNote = "opened for " + width + "x" + height + ", " + layoutName(layout)
                     + (converting ? ", 2D to 3D asked for" : "");
             Log.i(TAG, "Stereo screen " + screenNote);
@@ -474,6 +476,14 @@ public final class PanelDriver {
                 shown == PicoScreen.LAYOUT_MONO && !shownConverted, PicoScreen.LAYOUT_MONO, false));
         rows.add(layoutRow(R.string.pico_3d_convert, R.string.pico_3d_convert_how,
                 shownConverted, PicoScreen.LAYOUT_MONO, true));
+        if (shownConverted) {
+            int depth = convertDepth();
+            rows.add(PicoRow.stepper(text(R.string.pico_depth),
+                    text(depth == PicoScreen.DEPTH_SUBTLE ? R.string.pico_depth_subtle
+                            : depth == PicoScreen.DEPTH_STRONG ? R.string.pico_depth_strong
+                            : R.string.pico_depth_moderate),
+                    () -> turnDepth(-1), () -> turnDepth(1)));
+        }
         rows.add(PicoRow.header(text(R.string.pico_3d_pair_source)));
         rows.add(layoutRow(R.string.stereo_output_interlaced_2v, 0,
                 shown == PicoScreen.LAYOUT_SBS, PicoScreen.LAYOUT_SBS, false));
@@ -501,6 +511,23 @@ public final class PanelDriver {
             choose(wanted, convert);
             showLayouts();
         });
+    }
+
+    /** How deep the headset's converter makes the stream, 1 to 3 as in PICO's own player. */
+    private int convertDepth() {
+        return appContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .getInt(CONVERT_DEPTH, PicoScreen.DEPTH_MODERATE);
+    }
+
+    private void turnDepth(int steps) {
+        int depth = Math.max(PicoScreen.DEPTH_SUBTLE,
+                Math.min(PicoScreen.DEPTH_STRONG, convertDepth() + steps));
+        appContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+                .putInt(CONVERT_DEPTH, depth).apply();
+        if (screen != null) {
+            screen.setDepth(depth);
+            showLayouts();
+        }
     }
 
     private void resize(int steps) {

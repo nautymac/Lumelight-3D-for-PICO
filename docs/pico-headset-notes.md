@@ -81,6 +81,13 @@ Modes `sbs`, `tb`, `mono`, `convert`. With `sbs` the left eye must see only "L" 
 right eye only "R" on blue. `--es make sbs` writes a six-second test video to
 `Movies/PicoStereoTest`.
 
+## Depth and backing (2026-12-17)
+
+- "3D and screen" has a depth for 2D to 3D: subtle, moderate, strong (`PicoScreen.setDepth`). It is the fifth
+  argument of `runAlgorithmNoOutput`, 1 to 3 as in PICO's own player, and works while the stream runs.
+- The screen window is transparent except right behind the picture, and takes the picture's shape.
+- Checked on the emulator with the self-test only; the converter, and so the depth, needs the headset.
+
 ## The headset's 2D-to-3D converter
 
 PICO ships the converter inside its video player (`com.picoxr.videoplayer`), not in the Spatial

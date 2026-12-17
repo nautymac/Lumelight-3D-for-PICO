@@ -35,6 +35,10 @@
     <string name="pico_reset_place">Usual size and place</string>
     <string name="pico_3d_flat_source">The PC sends a flat picture</string>
     <string name="pico_3d_pair_source">The PC sends 3D</string>
+    <string name="pico_depth">3D depth</string>
+    <string name="pico_depth_subtle">Subtle</string>
+    <string name="pico_depth_moderate">Moderate</string>
+    <string name="pico_depth_strong">Strong</string>
     <string name="pico_3d_convert">2D to 3D</string>
     <string name="pico_3d_convert_how">The headset turns the flat picture into 3D</string>
     <string name="pico_reconnect">The picture could not be changed. Disconnect and connect again.</string>

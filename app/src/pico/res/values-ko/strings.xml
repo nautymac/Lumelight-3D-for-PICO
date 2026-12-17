@@ -66,6 +66,10 @@
     <string name="pico_reset_place">기본 크기와 위치로</string>
     <string name="pico_3d_flat_source">PC가 평면(2D)을 보낼 때</string>
     <string name="pico_3d_pair_source">PC가 3D를 보낼 때</string>
+    <string name="pico_depth">3D 깊이</string>
+    <string name="pico_depth_subtle">약</string>
+    <string name="pico_depth_moderate">중</string>
+    <string name="pico_depth_strong">강</string>
     <string name="pico_3d_convert">2D→3D 변환</string>
     <string name="pico_3d_convert_how">헤드셋이 평면 화면을 3D로 바꿉니다</string>
     <string name="pico_reconnect">화면을 바꾸지 못했습니다. 연결을 끊고 다시 연결하세요.</string>
