@@ -341,7 +341,7 @@ public final class PanelDriver {
             // The screen says so itself and carries on flat; the wish stays in the settings.
             converting = false;
             if (screen != null && screen.isPanelOpen()) {
-                showLayouts();
+                showSettings();
             }
             return true;
         }
@@ -416,9 +416,8 @@ public final class PanelDriver {
     }
 
     /**
-     * The bar is folded into one button, because a pinch on the picture belongs to the PC. The
-     * way back is inside it rather than always in sight: it ends the stream, and it would sit
-     * right under the PC's own taskbar.
+     * The same bar as in DepthFlix: the way back, what is used now and then, and the settings.
+     * A short pinch on the picture belongs to the PC, so the bar comes with one that is held.
      */
     private void updateBar() {
         PicoScreen current = screen;
@@ -428,18 +427,24 @@ public final class PanelDriver {
         List<PicoButton> back = Collections.singletonList(
                 new PicoButton(PicoIcons.BACK, text(R.string.pico_back), true, this::goBack));
         List<PicoButton> rest = Arrays.asList(
-                new PicoButton(PicoIcons.STEREO, text(R.string.pico_3d), true, this::showLayouts),
-                new PicoButton(PicoIcons.KEYBOARD, text(R.string.pico_keyboard), true,
+                new PicoButton(PicoIcons.KEYBOARD, text(R.string.pico_keyboard), false,
                         current::toggleKeyboard),
-                new PicoButton(PicoIcons.RIGHT_CLICK, text(R.string.pico_right_click), true, () -> {
+                new PicoButton(PicoIcons.RIGHT_CLICK, text(R.string.pico_right_click), false, () -> {
                     rightClickNext = !rightClickNext;
                     updateBar();
                     if (rightClickNext) {
                         current.showMessage(text(R.string.pico_right_click_hint));
                     }
                 }, rightClickNext),
-                new PicoButton(PicoIcons.MENU, text(R.string.pico_menu), true, this::showMenu));
-        current.setBar(PicoScreen.BAR_HANDLE, back, rest);
+                new PicoButton(PicoIcons.MENU, text(R.string.pico_menu), false, this::showMenu),
+                new PicoButton(PicoIcons.SETTINGS, text(R.string.pico_settings), true, () -> {
+                    if (current.isPanelOpen()) {
+                        current.closePanel();
+                    } else {
+                        showSettings();
+                    }
+                }));
+        current.setBar(PicoScreen.BAR_HOLD, back, rest);
     }
 
     private Game game() {
@@ -462,7 +467,7 @@ public final class PanelDriver {
         }
     }
 
-    private void showLayouts() {
+    private void showSettings() {
         PicoScreen current = screen;
         if (current == null) {
             return;
@@ -471,9 +476,7 @@ public final class PanelDriver {
         // 3D can be off altogether (a key on a controller does that); the picture is flat then.
         int shown = threeD ? layout : PicoScreen.LAYOUT_MONO;
         boolean shownConverted = threeD && converting;
-        rows.add(PicoRow.header(text(R.string.pico_3d_flat_source)));
-        rows.add(layoutRow(R.string.stereo_output_sbs, 0,
-                shown == PicoScreen.LAYOUT_MONO && !shownConverted, PicoScreen.LAYOUT_MONO, false));
+        rows.add(PicoRow.header(text(R.string.pico_3d)));
         rows.add(layoutRow(R.string.pico_3d_convert, R.string.pico_3d_convert_how,
                 shownConverted, PicoScreen.LAYOUT_MONO, true));
         if (shownConverted) {
@@ -484,11 +487,12 @@ public final class PanelDriver {
                             : R.string.pico_depth_moderate),
                     () -> turnDepth(-1), () -> turnDepth(1)));
         }
-        rows.add(PicoRow.header(text(R.string.pico_3d_pair_source)));
-        rows.add(layoutRow(R.string.stereo_output_interlaced_2v, 0,
+        rows.add(layoutRow(R.string.stereo_output_interlaced_2v, R.string.pico_3d_pair_source,
                 shown == PicoScreen.LAYOUT_SBS, PicoScreen.LAYOUT_SBS, false));
-        rows.add(layoutRow(R.string.stereo_output_interlaced_4v, 0,
+        rows.add(layoutRow(R.string.stereo_output_interlaced_4v, R.string.pico_3d_pair_source,
                 shown == PicoScreen.LAYOUT_TB, PicoScreen.LAYOUT_TB, false));
+        rows.add(layoutRow(R.string.stereo_output_sbs, 0,
+                shown == PicoScreen.LAYOUT_MONO && !shownConverted, PicoScreen.LAYOUT_MONO, false));
         if (shown != PicoScreen.LAYOUT_MONO) {
             rows.add(PicoRow.header(text(R.string.pico_click)));
             rows.add(PicoRow.option(text(R.string.pico_click_seen),
@@ -503,13 +507,13 @@ public final class PanelDriver {
             current.closePanel();
             current.resetPlace();
         }));
-        current.showPanel(text(R.string.pico_3d), rows, null);
+        current.showPanel(text(R.string.pico_settings), rows, null);
     }
 
     private PicoRow layoutRow(int label, int explanation, boolean on, int wanted, boolean convert) {
         return PicoRow.option(text(label), explanation == 0 ? "" : text(explanation), on, () -> {
             choose(wanted, convert);
-            showLayouts();
+            showSettings();
         });
     }
 
@@ -526,14 +530,14 @@ public final class PanelDriver {
                 .putInt(CONVERT_DEPTH, depth).apply();
         if (screen != null) {
             screen.setDepth(depth);
-            showLayouts();
+            showSettings();
         }
     }
 
     private void resize(int steps) {
         if (screen != null) {
             screen.changeSize(steps);
-            showLayouts();
+            showSettings();
         }
     }
 
@@ -541,12 +545,13 @@ public final class PanelDriver {
         clickWhole = whole;
         appContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
                 .putBoolean(CLICK_WHOLE, whole).apply();
-        showLayouts();
+        showSettings();
     }
 
     /** The stream's menus and messages, on the screen instead of behind it. */
     private final class Overlay implements StreamOverlay.Host {
         private final PicoScreen on;
+        private boolean hinted;
 
         Overlay(PicoScreen on) {
             this.on = on;
@@ -607,6 +612,13 @@ public final class PanelDriver {
         @Override
         public void setStatus(String status) {
             on.showStatus(status);
+            if (status == null && !hinted) {
+                // The PC's picture is there: the bar for a moment, and how to get it back.
+                hinted = true;
+                on.holdBar(true);
+                on.holdBar(false);
+                on.showMessage(text(R.string.pico_hold_hint));
+            }
         }
 
         @Override

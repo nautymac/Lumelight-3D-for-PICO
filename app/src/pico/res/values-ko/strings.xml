@@ -16,11 +16,11 @@
     <string name="pico_stream_view_hint">PC 화면과 조작은 앞의 화면에 있습니다.</string>
     <string name="pico_back">뒤로</string>
     <string name="pico_back_arrow">← 뒤로</string>
-    <string name="pico_3d">3D·화면</string>
+    <string name="pico_3d">3D</string>
     <string name="pico_keyboard">키보드</string>
     <string name="pico_right_click">오른쪽 클릭</string>
     <string name="pico_right_click_hint">다음 꼬집기는 오른쪽 클릭입니다.</string>
-    <string name="pico_menu">메뉴</string>
+    <string name="pico_menu">PC 메뉴</string>
     <string name="pico_settings">설정</string>
     <string name="pico_add_pc">PC 추가</string>
     <string name="pico_help">도움말</string>
@@ -64,7 +64,7 @@
     <string name="pico_screen">화면</string>
     <string name="pico_size">화면 크기</string>
     <string name="pico_reset_place">기본 크기와 위치로</string>
-    <string name="pico_3d_flat_source">PC가 평면(2D)을 보낼 때</string>
+    <string name="pico_hold_hint">화면을 꼬집고 있으면 메뉴가 나옵니다.</string>
     <string name="pico_3d_pair_source">PC가 3D를 보낼 때</string>
     <string name="pico_depth">3D 깊이</string>
     <string name="pico_depth_subtle">약</string>

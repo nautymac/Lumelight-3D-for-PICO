@@ -23,22 +23,23 @@ A PC with [Sunshine](https://github.com/LizardByte/Sunshine) or
 Settings › 3D Settings:
 
 - **3D Source › As sent** when the PC already sends 3D (a game made stereo, a side-by-side film). Choose
-  side by side or top and bottom under **3D Layout of the Stream**, or while streaming from the bar.
-- **3D Source › 2D to 3D** has the headset turn a flat picture into 3D. It is chosen before connecting.
+  side by side or top and bottom under **3D Layout of the Stream**, or while streaming in the settings.
+- **3D Source › 2D to 3D** has the headset turn a flat picture into 3D. It can also be switched while streaming.
 
 ## While streaming
 
 The PC opens straight ahead. **Look at a spot and pinch to click there.** Pinch and move to drag.
 
-One small *Menu* button sits under the picture. It unfolds into:
+**Hold a pinch still on the picture** and the menu comes up under it. Do it again, or leave it for some eight
+seconds, and it goes away.
 
 | | |
 |---|---|
 | Back | closes an open panel; with none open, ends the stream and returns to the PC's apps. Programs on the PC keep running |
-| 3D and size | flat, side by side, top and bottom; where a pinch clicks in 3D; how large the screen is |
 | Keyboard | the headset's keyboard types on the PC |
 | Right click | makes the next pinch a right click |
-| Menu | quit the PC session, clipboard, special keys, task manager, performance figures |
+| PC menu | quit the PC session, clipboard, special keys, task manager, performance figures |
+| Settings | 2D to 3D and its depth, side by side, top and bottom, flat; where a pinch clicks in 3D; how large the screen is |
 
 The picture moves aside while a menu is open and takes no clicks; pinch it to close the menu.
 

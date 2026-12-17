@@ -37,10 +37,11 @@ empty control window stood straight ahead. Now:
   aside (`PictureArea`), and a pinch on it closes the panel instead of clicking on the PC. With the
   panel over the picture one could not tell which of the two a glance would hit (seen on the
   headset).
-- **Under it is one small button.** A pinch on the picture is a click on the PC, so it cannot open
-  a bar. The button unfolds into back, 3D, keyboard, right click (for the next pinch) and menu.
-  Back closes an open panel first; with none open it ends the stream and returns to the apps. It
-  is kept inside the fold because it would otherwise sit right under the PC's taskbar.
+- **Under it is the same bar as in DepthFlix**, gone while it is not used. A short pinch on the
+  picture is a click on the PC, so a pinch that is *held still* (0.6 s) brings the bar and sends it
+  away (`PicoScreen.BAR_HOLD`). The bar has back, keyboard, right click (for the next pinch), the
+  PC's menu and settings; 3D and the screen size are in the settings panel. Back closes an open panel
+  first; with none open it ends the stream and returns to the apps.
 - **Nothing may be shown on the activity while a stream is open**: a dialog or toast there is
   behind the picture. `StreamOverlay` carries the menu, questions, errors, progress, toasts and
   performance figures to the screen. Only the PICO driver sets a host; without one, every other
@@ -113,7 +114,9 @@ flat.
 - **Pinching on the picture is a direct mouse on the PC.** PICO OS turns "look at a spot and
   pinch" into an ordinary pointer on the window; the screen reports it as a fraction of the
   picture and `Game.handleScreenPointer` sends the cursor there with the left button down
-  until the pinch is let go. This ignores the touch mode setting on purpose. Left button
+  until the pinch is let go. The button goes down only once the pinch is let go or moves (24 dp),
+  because until then it may be one that is held for the bar; a mouse button cannot be held without
+  moving. This ignores the touch mode setting on purpose. Left button
   only for now. In side-by-side or top-and-bottom 3D one eye sees half of the PC's screen, so the
   click goes to that half; for games that squeeze themselves into each half the 3D panel has
   "over the whole PC screen" instead. The self-test draws a ring where the pinch landed.

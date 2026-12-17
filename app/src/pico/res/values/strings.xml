@@ -17,11 +17,11 @@
     <string name="pico_stream_view_hint">The PC and its controls are on the screen in front.</string>
     <string name="pico_back">Back</string>
     <string name="pico_back_arrow">← Back</string>
-    <string name="pico_3d">3D and size</string>
+    <string name="pico_3d">3D</string>
     <string name="pico_keyboard">Keyboard</string>
     <string name="pico_right_click">Right click</string>
     <string name="pico_right_click_hint">The next pinch is a right click.</string>
-    <string name="pico_menu">Menu</string>
+    <string name="pico_menu">PC menu</string>
     <string name="pico_settings">Settings</string>
     <string name="pico_add_pc">Add PC</string>
     <string name="pico_help">Help</string>
@@ -33,8 +33,8 @@
     <string name="pico_screen">Screen</string>
     <string name="pico_size">Screen size</string>
     <string name="pico_reset_place">Usual size and place</string>
-    <string name="pico_3d_flat_source">The PC sends a flat picture</string>
-    <string name="pico_3d_pair_source">The PC sends 3D</string>
+    <string name="pico_hold_hint">Hold a pinch on the picture for the menu.</string>
+    <string name="pico_3d_pair_source">When the PC sends 3D</string>
     <string name="pico_depth">3D depth</string>
     <string name="pico_depth_subtle">Subtle</string>
     <string name="pico_depth_moderate">Moderate</string>

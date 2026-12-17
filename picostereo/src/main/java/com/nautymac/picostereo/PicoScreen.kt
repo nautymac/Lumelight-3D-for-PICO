@@ -138,6 +138,13 @@ class PicoScreen internal constructor(
          * already mean something else (a click on the PC), so they cannot open the bar.
          */
         const val BAR_HANDLE = 2
+
+        /**
+         * Like [BAR_AUTO_HIDE], for a picture whose short pinches already mean something else: a
+         * pinch held still on the picture shows or hides the bar, and never reaches the listener.
+         * Other pinches reach it once they are let go or move, so that the two can be told apart.
+         */
+        const val BAR_HOLD = 3
     }
 
     internal var config by mutableStateOf(config)
@@ -317,11 +324,11 @@ class PicoScreen internal constructor(
      * What the bar under the picture holds: buttons, the timeline if [setTimeline] was called,
      * then more buttons. Calling it again with new buttons does not bring a hidden bar back.
      *
-     * @param mode [BAR_NONE], [BAR_AUTO_HIDE] or [BAR_HANDLE]
+     * @param mode [BAR_NONE], [BAR_AUTO_HIDE], [BAR_HANDLE] or [BAR_HOLD]
      */
     fun setBar(mode: Int, leading: List<PicoButton>, trailing: List<PicoButton>) =
         PicoStereo.runOnMain {
-            if (barMode != mode) barShown = mode == BAR_AUTO_HIDE
+            if (barMode != mode) barShown = mode == BAR_AUTO_HIDE || mode == BAR_HOLD
             barMode = mode
             barLeading = leading
             barTrailing = trailing
