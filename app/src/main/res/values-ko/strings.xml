@@ -315,4 +315,6 @@
     <string name="input_blocked_both">PC가 이 기기의 마우스·키보드 입력을 막고 있습니다. PC의 Apollo 웹 화면에서 이 기기에 허용해 주세요.</string>
     <string name="input_blocked_mouse">PC가 이 기기의 마우스 입력을 막고 있습니다. PC의 Apollo 웹 화면에서 이 기기에 허용해 주세요.</string>
     <string name="input_blocked_keyboard">PC가 이 기기의 키보드 입력을 막고 있습니다. PC의 Apollo 웹 화면에서 이 기기에 허용해 주세요.</string>
+    <string name="pad_is_mouse">컨트롤러가 마우스가 됐습니다.  A 클릭 · X 재생 · LB/RB 10초 · Y 전체 화면</string>
+    <string name="pad_is_gamepad">컨트롤러가 다시 게임패드입니다.</string>
 </resources>

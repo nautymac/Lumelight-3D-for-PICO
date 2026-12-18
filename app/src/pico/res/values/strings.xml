@@ -38,9 +38,6 @@
     <string name="pico_forward">Fast forward</string>
     <string name="pico_skip_intro">Skip the intro</string>
     <string name="pico_fullscreen">Full screen</string>
-    <string name="pico_drag">Drag</string>
-    <string name="pico_drag_on">Pinch and move now drags.</string>
-    <string name="pico_drag_off">Pinch and move now scrolls.</string>
     <string name="pico_bar">Menu</string>
     <string name="pico_video_buttons">Video buttons</string>
     <string name="pico_pc_on">On</string>
@@ -68,6 +65,14 @@
     <string name="pico_start_virtual">Start on a virtual display</string>
     <string name="pico_instead">End the other app and start</string>
     <string name="pico_instead_virtual">End the other app, start on a virtual display</string>
+    <string name="pico_pinch">A pinch on the picture is</string>
+    <string name="pico_pinch_touch">A touch</string>
+    <string name="pico_pinch_touch_how">As on a tablet: tap, and move to scroll. For videos and web pages</string>
+    <string name="pico_pinch_mouse">The mouse</string>
+    <string name="pico_pinch_mouse_how">A click, and move to drag. For programs made for a mouse</string>
+    <string name="pico_pad">Gamepad</string>
+    <string name="pico_pad_mouse">Use it as a mouse and remote</string>
+    <string name="pico_pad_keys">Left stick pointer · A click · B right click · right stick or D-pad scroll · X play or pause · LB / RB 10 s back and on · Y full screen. A long press on Start (≡) switches it too.</string>
     <string name="pico_hold_hint">Hold a pinch on the picture for the menu.</string>
     <string name="pico_3d_pair_source">When the PC sends 3D</string>
     <string name="pico_depth">3D depth</string>

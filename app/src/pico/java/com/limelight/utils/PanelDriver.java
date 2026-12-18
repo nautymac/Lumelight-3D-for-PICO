@@ -3,8 +3,6 @@ package com.limelight.utils;
 import android.app.Activity;
 import android.content.Context;
 import android.content.SharedPreferences;
-import android.os.Handler;
-import android.os.Looper;
 import android.os.SystemClock;
 import android.preference.PreferenceManager;
 import android.util.Log;
@@ -104,10 +102,17 @@ public final class PanelDriver {
     // The next pinch on the picture is a right click.
     private boolean rightClickNext;
 
-    // What a pinch that moves does: it scrolls, or it drags with the mouse button down.
-    private static final String PINCH_DRAGS = "pinch_drags";
-    private boolean pinchDrags;
-    private final PinchScroll pinchScroll = new PinchScroll();
+    // What a pinch is on the PC: a finger on its screen, or its mouse.
+    private static final String PINCH_MOUSE = "pinch_is_mouse";
+    private boolean pinchMouse;
+    // The PC of this stream does not take touches.
+    private boolean noTouch;
+    // What the pinch that is on its way began as.
+    private boolean pinchAsMouse;
+
+    // Gamepads work the mouse and a video's keys.
+    private static final String PAD_MOUSE = "pad_is_mouse";
+    private boolean padMouse;
 
     // Buttons for a video on the PC, by the keys that Netflix and YouTube share.
     private static final String VIDEO_BUTTONS = "video_buttons";
@@ -121,7 +126,8 @@ public final class PanelDriver {
     private PanelDriver(Context context) {
         this.appContext = context.getApplicationContext();
         clickWhole = prefs().getBoolean(CLICK_WHOLE, false);
-        pinchDrags = prefs().getBoolean(PINCH_DRAGS, false);
+        pinchMouse = prefs().getBoolean(PINCH_MOUSE, false);
+        padMouse = prefs().getBoolean(PAD_MOUSE, false);
         videoButtons = prefs().getBoolean(VIDEO_BUTTONS, true);
     }
 
@@ -264,6 +270,7 @@ public final class PanelDriver {
             } else {
                 layout = PicoScreen.LAYOUT_MONO;
             }
+            noTouch = false;
             surfaceDelivered = false;
             threeD = true;
 
@@ -373,8 +380,20 @@ public final class PanelDriver {
                     y /= 2f;
                 }
             }
-            if (!pinchDrags) {
-                return pinchScroll.onTouch(action, x, y);
+            if (action == MotionEvent.ACTION_DOWN) {
+                pinchAsMouse = pinchMouse || noTouch || rightClickNext;
+            }
+            Game game = game();
+            if (!pinchAsMouse && game != null) {
+                if (game.handleScreenTouch(action, x, y)) {
+                    return true;
+                }
+                if (action != MotionEvent.ACTION_DOWN) {
+                    return false;
+                }
+                // An older Sunshine, or a PC that is not Windows.
+                noTouch = true;
+                pinchAsMouse = true;
             }
             return click(action, x, y);
         }
@@ -435,73 +454,6 @@ public final class PanelDriver {
         }
     }
 
-    /**
-     * A pinch that moves turns the wheel, and what is under it goes along with the hand; one that
-     * does not is a click.
-     */
-    private final class PinchScroll {
-        // From edge to edge of the picture, in 120ths of a notch. A browser moves a page of 1080
-        // lines by about 1300; an arm held up should not have to go that far.
-        private static final float WHOLE_PICTURE = 2600f;
-        private static final long PRESS_MS = 50;
-
-        private float startX;
-        private float startY;
-        private float lastX;
-        private float lastY;
-        private boolean moved;
-        private boolean sideways;
-
-        boolean onTouch(int action, float x, float y) {
-            Game game = game();
-            if (game == null) {
-                return false;
-            }
-            switch (action) {
-                case MotionEvent.ACTION_DOWN:
-                    startX = lastX = x;
-                    startY = lastY = y;
-                    moved = false;
-                    return true;
-                case MotionEvent.ACTION_MOVE:
-                    if (!moved) {
-                        if (x == startX && y == startY) {
-                            return true;
-                        }
-                        moved = true;
-                        // One way only, or a page would sway while it is read.
-                        sideways = Math.abs(x - startX) > Math.abs(y - startY);
-                    }
-                    short up = sideways ? 0 : (short) ((y - lastY) * WHOLE_PICTURE);
-                    short right = sideways ? (short) ((lastX - x) * WHOLE_PICTURE) : 0;
-                    if (up == 0 && right == 0) {
-                        return true;
-                    }
-                    lastX = x;
-                    lastY = y;
-                    return game.handleScreenScroll(startX, startY, up, right);
-                case MotionEvent.ACTION_UP:
-                    if (moved) {
-                        Log.i(TAG, "pinch scrolled " + (sideways ? "sideways " + (startX - x)
-                                : "up " + (y - startY)) + " of the picture");
-                        return true;
-                    }
-                    Log.i(TAG, "pinch clicked" + (rightClickNext ? " right" : ""));
-                    final boolean rightButton = rightClickNext;
-                    game.handleScreenPointer(MotionEvent.ACTION_DOWN, startX, startY, rightButton);
-                    new Handler(Looper.getMainLooper()).postDelayed(() ->
-                            game.handleScreenPointer(MotionEvent.ACTION_UP, startX, startY, rightButton), PRESS_MS);
-                    if (rightClickNext) {
-                        rightClickNext = false;
-                        updateBar();
-                    }
-                    return true;
-                default:
-                    return true;
-            }
-        }
-    }
-
     private String text(int id) {
         return appContext.getString(id);
     }
@@ -536,12 +488,6 @@ public final class PanelDriver {
                         current.showMessage(text(R.string.pico_right_click_hint));
                     }
                 }, rightClickNext),
-                new PicoButton(PicoIcons.DRAG, text(R.string.pico_drag), false, () -> {
-                    pinchDrags = !pinchDrags;
-                    prefs().edit().putBoolean(PINCH_DRAGS, pinchDrags).apply();
-                    updateBar();
-                    current.showMessage(text(pinchDrags ? R.string.pico_drag_on : R.string.pico_drag_off));
-                }, pinchDrags),
                 new PicoButton(PicoIcons.MENU, text(R.string.pico_menu), false, this::showMenu),
                 new PicoButton(PicoIcons.SETTINGS, text(R.string.pico_settings), true, () -> {
                     if (current.isPanelOpen()) {
@@ -623,6 +569,21 @@ public final class PanelDriver {
             current.closePanel();
             current.resetPlace();
         }));
+        rows.add(PicoRow.header(text(R.string.pico_pinch)));
+        rows.add(PicoRow.option(text(R.string.pico_pinch_touch), text(R.string.pico_pinch_touch_how),
+                !pinchMouse, () -> setPinchMouse(false)));
+        rows.add(PicoRow.option(text(R.string.pico_pinch_mouse), text(R.string.pico_pinch_mouse_how),
+                pinchMouse, () -> setPinchMouse(true)));
+        rows.add(PicoRow.header(text(R.string.pico_pad)));
+        rows.add(PicoRow.toggle(text(R.string.pico_pad_mouse), padMouse, () -> {
+            padMouse = !padMouse;
+            prefs().edit().putBoolean(PAD_MOUSE, padMouse).apply();
+            if (game() != null) {
+                game().setPadAsMouse(padMouse);
+            }
+            showSettings();
+        }));
+        rows.add(PicoRow.text(text(R.string.pico_pad_keys)));
         rows.add(PicoRow.header(text(R.string.pico_bar)));
         rows.add(PicoRow.toggle(text(R.string.pico_video_buttons), videoButtons, () -> {
             videoButtons = !videoButtons;
@@ -662,6 +623,12 @@ public final class PanelDriver {
             screen.changeSize(steps);
             showSettings();
         }
+    }
+
+    private void setPinchMouse(boolean mouse) {
+        pinchMouse = mouse;
+        prefs().edit().putBoolean(PINCH_MOUSE, mouse).apply();
+        showSettings();
     }
 
     private void setClickWhole(boolean whole) {
@@ -738,6 +705,9 @@ public final class PanelDriver {
             if (status == null && !hinted) {
                 // The PC's picture is there: the bar for a moment, and how to get it back.
                 hinted = true;
+                if (padMouse && game() != null) {
+                    game().setPadAsMouse(true);
+                }
                 on.holdBar(true);
                 on.holdBar(false);
                 on.showMessage(text(R.string.pico_hold_hint));

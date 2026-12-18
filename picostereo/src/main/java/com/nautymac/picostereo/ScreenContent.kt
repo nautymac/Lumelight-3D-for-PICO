@@ -59,7 +59,12 @@ private const val MOVE_MS = 200
 
 /** [PicoScreen.BAR_HOLD]: a pinch is held when it lasts this long and goes no further than that. */
 private const val HOLD_STILL_MS = 600L
-private val HOLD_SLOP = 24.dp
+
+/**
+ * A pinched hand moves the pointer, and it is never still: on the headset a hold that was meant
+ * went 24 dp and more within the time above. One that is meant to move goes much further.
+ */
+private val HOLD_SLOP = 72.dp
 
 /** How long a short pinch presses, for what looks at a button only now and then, such as a game. */
 private const val PRESS_MS = 50L
@@ -166,6 +171,13 @@ private fun Modifier.picturePointer(screen: PicoScreen?): Modifier {
             var last = start
             if (screen.barMode == PicoScreen.BAR_HOLD) {
                 val slop = HOLD_SLOP.toPx()
+                val began = System.currentTimeMillis()
+                fun note(what: String) =
+                    Log.i(
+                        PicoStereo.TAG,
+                        "pinch $what after ${System.currentTimeMillis() - began} ms, " +
+                            "${((last - start).getDistance() / density).toInt()} of ${HOLD_SLOP.value.toInt()} dp",
+                    )
                 var pressed = true
                 var lost = false
                 val decided =
@@ -184,9 +196,11 @@ private fun Modifier.picturePointer(screen: PicoScreen?): Modifier {
                     }
                 if (lost) return@awaitEachGesture
                 if (decided == null) {
-                    screen.toggleBar()
+                    note("held: the bar")
+                    screen.showBar()
                     return@awaitEachGesture
                 }
+                note(if (pressed) "moves" else "let go: a tap")
                 if (!pressed) {
                     screen.barShown = false
                     val x = fractionX(start.x)

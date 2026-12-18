@@ -28,7 +28,7 @@ Settings › 3D Settings:
 
 ## While streaming
 
-The PC opens straight ahead. **Look at a spot and pinch to click there.** Pinch and move to scroll.
+The PC opens straight ahead. **Look at a spot and pinch to touch it.** Pinch and move, and it scrolls as on a tablet. For programs made for a mouse, make the pinch a mouse in the settings.
 
 **Hold a pinch still on the picture** and the menu comes up under it. Do it again, or leave it for some eight
 seconds, and it goes away.
@@ -39,11 +39,23 @@ seconds, and it goes away.
 | Rewind · Play or pause · Fast forward · Skip the intro · Full screen | press the keys of Netflix and YouTube on the PC (←, space, →, S, F). The video's window has to be in front there. Can be hidden in the settings |
 | Keyboard | the headset's keyboard types on the PC |
 | Right click | makes the next pinch a right click |
-| Drag | while on, pinch and move drags with the mouse instead of scrolling |
 | PC menu | quit the PC session, clipboard, special keys, task manager, performance figures |
 | Settings | 2D to 3D and its depth, side by side, top and bottom, flat; where a pinch clicks in 3D; how large the screen is |
 
 The picture moves aside while a menu is open and takes no clicks; pinch it to close the menu.
+
+## With an Xbox controller
+
+Switch on **Gamepad › Use it as a mouse and remote** in the settings, or hold Start (≡). Off, it is a gamepad on the PC again.
+
+| | |
+|---|---|
+| Left stick | pointer |
+| A / B | click / right click |
+| Right stick, D-pad | scroll |
+| X | play or pause |
+| LB / RB | 10 s back / on |
+| Y | full screen |
 
 ## By voice
 

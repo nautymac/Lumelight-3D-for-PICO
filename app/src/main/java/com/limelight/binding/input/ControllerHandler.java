@@ -31,6 +31,9 @@ import android.view.InputEvent;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.Surface;
+import com.limelight.BuildConfig;
+import com.limelight.ui.StreamOverlay;
+import com.limelight.nvstream.input.KeyboardPacket;
 import android.widget.Toast;
 
 import com.limelight.GameMenu;
@@ -118,6 +121,9 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
     private final Activity activityContext;
     private final double stickDeadzone;
     private final InputDeviceContext defaultContext = new InputDeviceContext();
+
+    // Gamepads start out as a mouse (see setPadAsMouse).
+    private boolean padAsMouse;
     private final GameGestures gestures;
     private final InputManager inputManager;
     private final Vibrator deviceVibrator;
@@ -266,6 +272,28 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
         InputDeviceContext newContext = createInputDeviceContextForDevice(device);
         newContext.migrateContext(existingContext);
         inputDeviceContexts.put(deviceId, newContext);
+    }
+
+    /**
+     * Makes every gamepad, also one that turns up later, work the mouse instead of being a
+     * gamepad on the PC. A long press on Start still switches one of them.
+     */
+    public void setPadAsMouse(boolean on) {
+        padAsMouse = on;
+        for (int i = 0; i < inputDeviceContexts.size(); i++) {
+            inputDeviceContexts.valueAt(i).setMouseEmulation(on);
+        }
+        for (int i = 0; i < usbDeviceContexts.size(); i++) {
+            usbDeviceContexts.valueAt(i).setMouseEmulation(on);
+        }
+        defaultContext.setMouseEmulation(on);
+    }
+
+    /** A key of the PC's keyboard, pressed and let go. */
+    private void tapKey(int key) {
+        conn.sendKeyboardInput((short) key, KeyboardPacket.KEY_DOWN, (byte) 0, (byte) 0);
+        mainThreadHandler.postDelayed(
+                () -> conn.sendKeyboardInput((short) key, KeyboardPacket.KEY_UP, (byte) 0, (byte) 0), 25);
     }
 
     public void stop() {
@@ -582,6 +610,7 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
         context.rightStickDeadzoneRadius = (float) stickDeadzone;
         context.triggerDeadzone = 0.13f;
 
+        context.setMouseEmulation(padAsMouse);
         return context;
     }
 
@@ -1012,6 +1041,7 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
         LimeLog.info("Analog stick deadzone: "+context.leftStickDeadzoneRadius+" "+context.rightStickDeadzoneRadius);
         LimeLog.info("Trigger deadzone: "+context.triggerDeadzone);
 
+        context.setMouseEmulation(padAsMouse);
         return context;
     }
 
@@ -1276,6 +1306,25 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
             boolean yDown = (inputMap & ControllerPacket.Y_FLAG) != 0;
 
             originalContext.mouseEmulationLastInputMap = inputMap;
+
+            if (BuildConfig.PICO_BUILD) {
+                // On a headset the pad is a remote for what plays on the PC: the keys that
+                // Netflix and YouTube share. X and Y give up their fine steps for it.
+                int pressed = changedMask & inputMap;
+                if ((pressed & ControllerPacket.X_FLAG) != 0) {
+                    tapKey(KeyboardTranslator.VK_SPACE);
+                }
+                if ((pressed & ControllerPacket.Y_FLAG) != 0) {
+                    tapKey(KeyboardTranslator.VK_A + ('F' - 'A'));
+                }
+                if ((pressed & ControllerPacket.LB_FLAG) != 0) {
+                    tapKey(KeyboardTranslator.VK_LEFT);
+                }
+                if ((pressed & ControllerPacket.RB_FLAG) != 0) {
+                    tapKey(KeyboardTranslator.VK_RIGHT);
+                }
+                changedMask &= ~(ControllerPacket.X_FLAG | ControllerPacket.Y_FLAG);
+            }
 
             // Set the flag for the fixed pixel mouse movement while X_FLAG button is pressed
             if((changedMask & ControllerPacket.X_FLAG) != 0)
@@ -3097,11 +3146,20 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
         }
 
         public void toggleMouseEmulation() {
-            mainThreadHandler.removeCallbacks(mouseEmulationRunnable);
-            mouseEmulationActive = !mouseEmulationActive;
-            Toast.makeText(activityContext, "Mouse emulation is: " + (mouseEmulationActive ? "ON" : "OFF"), Toast.LENGTH_SHORT).show();
+            setMouseEmulation(!mouseEmulationActive);
+            if (StreamOverlay.host() != null) {
+                // A toast would come up behind the picture.
+                StreamOverlay.host().showMessage(activityContext.getString(mouseEmulationActive
+                        ? R.string.pad_is_mouse : R.string.pad_is_gamepad));
+            } else {
+                Toast.makeText(activityContext, "Mouse emulation is: " + (mouseEmulationActive ? "ON" : "OFF"), Toast.LENGTH_SHORT).show();
+            }
+        }
 
-            if (mouseEmulationActive) {
+        public void setMouseEmulation(boolean on) {
+            mainThreadHandler.removeCallbacks(mouseEmulationRunnable);
+            mouseEmulationActive = on;
+            if (on) {
                 mainThreadHandler.postDelayed(mouseEmulationRunnable, mouseEmulationReportPeriod);
             }
         }

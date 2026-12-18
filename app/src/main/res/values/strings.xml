@@ -774,4 +774,6 @@
     <string name="input_blocked_both">The PC is blocking mouse and keyboard input from this device. Allow them for this device on Apollo\'s web page on the PC.</string>
     <string name="input_blocked_mouse">The PC is blocking mouse input from this device. Allow it for this device on Apollo\'s web page on the PC.</string>
     <string name="input_blocked_keyboard">The PC is blocking keyboard input from this device. Allow it for this device on Apollo\'s web page on the PC.</string>
+    <string name="pad_is_mouse">The gamepad now works the mouse.  A click · X play · LB/RB 10 s · Y full screen</string>
+    <string name="pad_is_gamepad">The gamepad is a gamepad again.</string>
 </resources>

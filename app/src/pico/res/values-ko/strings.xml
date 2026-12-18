@@ -69,9 +69,6 @@
     <string name="pico_forward">앞으로 감기</string>
     <string name="pico_skip_intro">오프닝 건너뛰기</string>
     <string name="pico_fullscreen">전체 화면</string>
-    <string name="pico_drag">끌기</string>
-    <string name="pico_drag_on">이제 꼬집고 움직이면 끌기입니다.</string>
-    <string name="pico_drag_off">이제 꼬집고 움직이면 스크롤입니다.</string>
     <string name="pico_bar">메뉴</string>
     <string name="pico_video_buttons">영상 조작 버튼</string>
     <string name="pico_pc_on">켜짐</string>
@@ -99,6 +96,14 @@
     <string name="pico_start_virtual">가상 화면으로 시작</string>
     <string name="pico_instead">실행 중인 앱을 끝내고 시작</string>
     <string name="pico_instead_virtual">실행 중인 앱을 끝내고 가상 화면으로 시작</string>
+    <string name="pico_pinch">화면 꼬집기</string>
+    <string name="pico_pinch_touch">터치</string>
+    <string name="pico_pinch_touch_how">태블릿처럼 누르고, 밀어서 넘깁니다. 영상과 웹 페이지에 맞습니다</string>
+    <string name="pico_pinch_mouse">마우스</string>
+    <string name="pico_pinch_mouse_how">클릭하고, 밀어서 끕니다. 마우스용 프로그램에 맞습니다</string>
+    <string name="pico_pad">컨트롤러</string>
+    <string name="pico_pad_mouse">마우스·리모컨으로 쓰기</string>
+    <string name="pico_pad_keys">왼쪽 스틱 포인터 · A 클릭 · B 오른쪽 클릭 · 오른쪽 스틱이나 십자키 스크롤 · X 재생·멈춤 · LB / RB 10초 뒤·앞 · Y 전체 화면. ≡(Start)를 길게 눌러도 바뀝니다.</string>
     <string name="pico_hold_hint">화면을 꼬집고 있으면 메뉴가 나옵니다.</string>
     <string name="pico_3d_pair_source">PC가 3D를 보낼 때</string>
     <string name="pico_depth">3D 깊이</string>

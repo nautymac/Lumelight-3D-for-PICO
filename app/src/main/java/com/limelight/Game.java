@@ -3592,25 +3592,42 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     }
 
     /**
-     * Turns the wheel over a spot on the picture, given as in {@link #handleScreenPointer}.
+     * A finger on the PC's screen, at a spot given as in {@link #handleScreenPointer}. What is
+     * under it then behaves as on a tablet: a tap shows a video's controls instead of pausing it,
+     * and moving scrolls.
      *
-     * @param up    how far, in 120ths of a notch; negative is down
-     * @param right the same to the side
+     * @return false if the PC does not take touches; nothing was sent then
      */
-    public boolean handleScreenScroll(float xFraction, float yFraction, short up, short right) {
+    public boolean handleScreenTouch(int action, float xFraction, float yFraction) {
         if (conn == null || !connected) {
             return false;
         }
-        final short reference = 16383;
-        conn.sendMousePosition((short) Math.round(Math.max(0f, Math.min(1f, xFraction)) * reference),
-                (short) Math.round(Math.max(0f, Math.min(1f, yFraction)) * reference), reference, reference);
-        if (up != 0) {
-            conn.sendMouseHighResScroll(up);
+        byte type;
+        switch (action) {
+            case MotionEvent.ACTION_DOWN:
+                type = MoonBridge.LI_TOUCH_EVENT_DOWN;
+                break;
+            case MotionEvent.ACTION_MOVE:
+                type = MoonBridge.LI_TOUCH_EVENT_MOVE;
+                break;
+            case MotionEvent.ACTION_UP:
+                type = MoonBridge.LI_TOUCH_EVENT_UP;
+                break;
+            default:
+                type = MoonBridge.LI_TOUCH_EVENT_CANCEL;
+                break;
         }
-        if (right != 0) {
-            conn.sendMouseHighResHScroll(right);
+        boolean down = type == MoonBridge.LI_TOUCH_EVENT_DOWN || type == MoonBridge.LI_TOUCH_EVENT_MOVE;
+        return conn.sendTouchEvent(type, 0, Math.max(0f, Math.min(1f, xFraction)),
+                Math.max(0f, Math.min(1f, yFraction)), down ? 1f : 0f, 0f, 0f,
+                MoonBridge.LI_ROT_UNKNOWN) != MoonBridge.LI_ERR_UNSUPPORTED;
+    }
+
+    /** Whether gamepads work the PC's mouse and a video's keys instead of being gamepads there. */
+    public void setPadAsMouse(boolean on) {
+        if (controllerHandler != null) {
+            controllerHandler.setPadAsMouse(on);
         }
-        return true;
     }
 
     private boolean screenPointerDown = false;

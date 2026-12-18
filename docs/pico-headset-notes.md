@@ -127,6 +127,16 @@ flat.
   only for now. In side-by-side or top-and-bottom 3D one eye sees half of the PC's screen, so the
   click goes to that half; for games that squeeze themselves into each half the 3D panel has
   "over the whole PC screen" instead. The self-test draws a ring where the pinch landed.
+- **What a pinch looks like on the headset** (log of 2026-12-18): a down, then moves driven by the
+  hand, not by the eyes, and the pointer travels far for a small movement. A hold that was meant
+  went past 24 dp within 0.6 s two times out of five, so the slop for a hold is 72 dp
+  (`ScreenContent`), and a hold only ever shows the bar. Each pinch leaves a line "pinch ..." in the
+  log with how far it went.
+- **A pinch is a touch on the PC by default** (`Game.handleScreenTouch`, `LI_TOUCH_EVENT_*`): a mouse
+  click pauses a video where a touch shows its controls, and a touch that moves scrolls. The mouse
+  is still there in the settings; a PC that takes no touches gets it by itself.
+- **A gamepad can be the mouse and a remote** (`ControllerHandler`, only when `PICO_BUILD`): the
+  mouse emulation the app already had, with X, Y, LB and RB as space, F, left and right.
 - The screen opens where PICO OS puts any window, straight ahead (`Placement.none`). Started
   before the app's window has been placed (a cold start straight into a stream) it comes out
   lower and tilted; from the app list it does not.

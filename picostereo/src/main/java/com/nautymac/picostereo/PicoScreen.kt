@@ -143,7 +143,7 @@ class PicoScreen internal constructor(
 
         /**
          * Like [BAR_AUTO_HIDE], for a picture whose short pinches already mean something else: a
-         * pinch held still on the picture shows or hides the bar, and never reaches the listener.
+         * pinch held on the picture brings the bar, and never reaches the listener.
          * Other pinches reach it once they are let go or move, so that the two can be told apart.
          */
         const val BAR_HOLD = 3
@@ -343,6 +343,13 @@ class PicoScreen internal constructor(
             if (barHeld == held) return@runOnMain
             barHeld = held
             if (held) barShown = true else barUses++
+        }
+
+    /** Brings the bar, or keeps it a while longer. */
+    fun showBar() =
+        PicoStereo.runOnMain {
+            barShown = true
+            barUses++
         }
 
     /** Shows or hides the bar. */
