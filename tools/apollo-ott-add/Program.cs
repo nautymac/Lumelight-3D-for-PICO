@@ -66,15 +66,15 @@ namespace ApolloOttAdd
 
         static string Pick(string ko, string en) { return Korean ? ko : en; }
 
-        public static string Title { get { return Pick("Apollo OTT 추가", "Apollo OTT Add"); } }
-        public static string Heading { get { return Pick("Apollo 앱 목록에 넣을 OTT를 고르세요", "Choose the streaming sites for the app list"); } }
+        public static string Title { get { return Pick("Apollo OTT 등록", "Apollo OTT Add"); } }
+        public static string Heading { get { return Pick("Apollo 앱 목록에 등록할 OTT를 고르세요", "Choose the streaming sites for the app list"); } }
         public static string Found { get { return Pick("{0} 설정: {1}", "{0} settings: {1}"); } }
         public static string NotFound { get { return Pick("Apollo나 Sunshine을 찾지 못했습니다. apps.json 파일을 직접 골라 주세요.", "Apollo or Sunshine was not found. Choose its apps.json yourself."); } }
         public static string Browse { get { return Pick("apps.json 고르기…", "Choose apps.json…"); } }
         public static string ColumnSite { get { return Pick("OTT", "OttSite"); } }
         public static string ColumnState { get { return Pick("상태", "State"); } }
         public static string StateNone { get { return Pick("없음", "Not added"); } }
-        public static string StateAdded { get { return Pick("추가됨", "Added"); } }
+        public static string StateAdded { get { return Pick("등록됨", "Added"); } }
         public static string StateOwn { get { return Pick("직접 만든 항목 있음 (그대로 둠)", "Has your own entry (left alone)"); } }
         public static string Note { get { return Pick(
             "고른 OTT는 Edge에서 전체 화면으로 열립니다. 이 PC의 Edge에서 한 번 로그인해 두세요.",
@@ -471,6 +471,7 @@ namespace ApolloOttAdd
             // Sizes are scaled here by hand: a window built in code is not scaled reliably.
             AutoScaleMode = AutoScaleMode.None;
             using (Graphics g = CreateGraphics()) scale = g.DpiX / 96f;
+            Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
             StartPosition = FormStartPosition.CenterScreen;
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false;

@@ -56,6 +56,13 @@ PC 화면이 정면에 열립니다. **한 곳을 보고 꼬집으면 그 자리
 | LB / RB | 10초 뒤로 / 앞으로 |
 | Y | 전체 화면 |
 
+## 넷플릭스·유튜브 등 OTT
+
+Apollo는 자기 앱 목록에 있는 것만 보여 주고, OTT를 손으로 넣으려면 웹 화면에서 명령을 직접 적어야 합니다.
+**Apollo OTT 등록 프로그램**(Apollo OTT Add)이 PC에서 그 일을 대신합니다. 실행해서 OTT에 표시하고 적용을 누르면,
+여기 PC 앱 목록에 나오고 Edge에서 전체 화면으로 열립니다. 릴리스에 `ApolloOttAddSetup.exe`로 함께 들어갑니다.
+소스와 자세한 설명은 [tools/apollo-ott-add](tools/apollo-ott-add/README.ko.md)에 있습니다.
+
 ## 말로 시키기
 
 헤드셋의 비서에게 시킬 수 있게 등록되어 있습니다: PC 연결과 끊기, 3D 방식, 화면 크기, 키보드. 비서가 다른 회사 앱을
@@ -63,7 +70,7 @@ PC 화면이 정면에 열립니다. **한 곳을 보고 꼬집으면 그 자리
 
 ## 설치
 
-아직 릴리스가 없습니다. 아래처럼 빌드한 뒤 `app/build/outputs/apk/nonRoot_gamePico/debug/`의 arm64 APK를
+아직 릴리스가 없습니다. 릴리스에는 APK와 PC용 `ApolloOttAddSetup.exe`가 들어갑니다. 그때까지는 아래처럼 빌드한 뒤 `app/build/outputs/apk/nonRoot_gamePico/debug/`의 arm64 APK를
 설치합니다. 패키지 이름은 `com.limelight.pico.noirdebug`입니다.
 
 ## 빌드

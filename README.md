@@ -57,6 +57,13 @@ Switch on **Gamepad › Use it as a mouse and remote** in the settings, or hold 
 | LB / RB | 10 s back / on |
 | Y | full screen |
 
+## Netflix, YouTube and other sites
+
+Apollo shows only the apps in its list, and adding a streaming site there by hand means typing a command in its
+web page. **Apollo OTT Add** does that on the PC: run it, tick the sites, press Apply. They then show in the PC's app
+list here and open in Edge in full screen. It comes with a release as `ApolloOttAddSetup.exe`; the source and the
+details are in [tools/apollo-ott-add](tools/apollo-ott-add/README.md).
+
 ## By voice
 
 Registered with the headset's assistant: connect and disconnect, 3D layout, screen size, keyboard. Whether it calls
@@ -64,7 +71,7 @@ apps of other makers is unconfirmed.
 
 ## Install
 
-There is no release yet. Build it as below, then install the arm64 APK from
+There is no release yet. A release carries the APK and, for the PC, `ApolloOttAddSetup.exe`. Until then build it as below, then install the arm64 APK from
 `app/build/outputs/apk/nonRoot_gamePico/debug/`. Package `com.limelight.pico.noirdebug`.
 
 ## Build
