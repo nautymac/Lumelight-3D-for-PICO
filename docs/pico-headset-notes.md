@@ -242,7 +242,7 @@ has the focus; decoder behaviour when the screen window is closed mid-stream.
 - Checked on the emulator: "average" and "it has" store 2560x1440, 90, 50000 kbps and `forceav1` for that PC.
   Not measured: latency and picture of AV1 against HEVC on the headset.
 
-## One window for a stream (2026-12-19, emulator only so far)
+## One window for a stream (2026-12-19)
 
 - A stream had three windows: the first window, the stream's own activity (`Game`, a plain dark window that
   must stay in sight or the stream stops) and the screen window with the picture. Now `Game` is the activity of
@@ -262,6 +262,7 @@ has the focus; decoder behaviour when the screen window is closed mid-stream.
   - `PicoStreamView` (the hint in the stream's old window) draws nothing there.
 - `adb shell setprop log.tag.LumelightOldWindows DEBUG` brings the three windows back for the next stream, to
   tell whether a trouble comes from this.
+- The viewer used it on the headset (2026-12-19) and it works.
 - Checked on the emulator, with the PC's running desktop (a device without the right to start apps may still
   join what runs): one activity and one window, the picture, a tap as a touch, the held pinch and the bar, the
   settings beside the picture with nothing behind, back to the first window at that PC's apps. Not checked: on a
