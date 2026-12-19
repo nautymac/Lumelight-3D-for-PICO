@@ -239,5 +239,5 @@ has the focus; decoder behaviour when the screen window is closed mid-stream.
 - `findAv1Decoder` uses AV1 only when it is forced: "Automatic" always ends in HEVC. The app cannot see what the
   PC encodes with, so after the kind it asks whether the PC has an AV1 encoder and sets `forceav1` or `auto`.
   The codec's line says beside its name that AV1 looks better where the PC supports it.
-- Not measured: latency and picture of AV1 against HEVC on the headset. On the emulator the two questions came
-  up; what the last choice stores was not seen there (another session was using the emulator).
+- Checked on the emulator: "average" and "it has" store 2560x1440, 90, 50000 kbps and `forceav1` for that PC.
+  Not measured: latency and picture of AV1 against HEVC on the headset.
