@@ -94,16 +94,16 @@ public final class PanelDriver {
     // then sees only half of that screen. On a desktop or in a video player the spot looked at
     // is in that half; a game drawn in 3D squeezes itself into each half and still takes the
     // mouse over the whole screen. The picture does not tell which, so the viewer does.
-    private static final String PREFS = "pico_screen";
+    public static final String PREFS = "pico_screen";
     private static final String CLICK_WHOLE = "click_whole_screen";
-    private static final String CONVERT_DEPTH = "convert_depth";
+    public static final String CONVERT_DEPTH = "convert_depth";
     private boolean clickWhole;
 
     // The next pinch on the picture is a right click.
     private boolean rightClickNext;
 
     // What a pinch is on the PC: a finger on its screen, or its mouse.
-    private static final String PINCH_MOUSE = "pinch_is_mouse";
+    public static final String PINCH_MOUSE = "pinch_is_mouse";
     private boolean pinchMouse;
     // The PC of this stream does not take touches.
     private boolean noTouch;
@@ -111,11 +111,16 @@ public final class PanelDriver {
     private boolean pinchAsMouse;
 
     // Gamepads work the mouse and a video's keys.
-    private static final String PAD_MOUSE = "pad_is_mouse";
+    public static final String PAD_MOUSE = "pad_is_mouse";
     private boolean padMouse;
+    // How fast a stick moves the pointer then: 0 slow, 1 as usual, 2 fast.
+    public static final String PAD_SPEED = "pad_pointer_speed";
+    public static final int PAD_SPEED_USUAL = 1;
+    private static final float[] PAD_SPEEDS = {0.55f, 1f, 1.8f};
+    private int padSpeed;
 
     // Buttons for a video on the PC, by the keys that Netflix and YouTube share.
-    private static final String VIDEO_BUTTONS = "video_buttons";
+    public static final String VIDEO_BUTTONS = "video_buttons";
     private boolean videoButtons;
 
     // 3D on/off. Game switches it off on its way through onPause; see onPause below.
@@ -128,6 +133,7 @@ public final class PanelDriver {
         clickWhole = prefs().getBoolean(CLICK_WHOLE, false);
         pinchMouse = prefs().getBoolean(PINCH_MOUSE, false);
         padMouse = prefs().getBoolean(PAD_MOUSE, false);
+        padSpeed = Math.max(0, Math.min(PAD_SPEEDS.length - 1, prefs().getInt(PAD_SPEED, PAD_SPEED_USUAL)));
         videoButtons = prefs().getBoolean(VIDEO_BUTTONS, true);
     }
 
@@ -535,6 +541,7 @@ public final class PanelDriver {
             return;
         }
         List<PicoRow> rows = new ArrayList<>();
+        // In the order and under the names of the first window's settings (PicoSettings).
         // 3D can be off altogether (a key on a controller does that); the picture is flat then.
         int shown = threeD ? layout : PicoScreen.LAYOUT_MONO;
         boolean shownConverted = threeD && converting;
@@ -549,11 +556,11 @@ public final class PanelDriver {
                             : R.string.pico_depth_moderate),
                     () -> turnDepth(-1), () -> turnDepth(1)));
         }
-        rows.add(layoutRow(R.string.stereo_output_interlaced_2v, R.string.pico_3d_pair_source,
+        rows.add(layoutRow(R.string.pico_layout_sbs, R.string.pico_3d_pair_source,
                 shown == PicoScreen.LAYOUT_SBS, PicoScreen.LAYOUT_SBS, false));
-        rows.add(layoutRow(R.string.stereo_output_interlaced_4v, R.string.pico_3d_pair_source,
+        rows.add(layoutRow(R.string.pico_layout_tb, R.string.pico_3d_pair_source,
                 shown == PicoScreen.LAYOUT_TB, PicoScreen.LAYOUT_TB, false));
-        rows.add(layoutRow(R.string.stereo_output_sbs, 0,
+        rows.add(layoutRow(R.string.pico_layout_flat, 0,
                 shown == PicoScreen.LAYOUT_MONO && !shownConverted, PicoScreen.LAYOUT_MONO, false));
         if (shown != PicoScreen.LAYOUT_MONO) {
             rows.add(PicoRow.header(text(R.string.pico_click)));
@@ -562,6 +569,23 @@ public final class PanelDriver {
             rows.add(PicoRow.option(text(R.string.pico_click_whole),
                     text(R.string.pico_click_whole_when), clickWhole, () -> setClickWhole(true)));
         }
+        rows.add(PicoRow.header(text(R.string.pico_pinch)));
+        rows.add(PicoRow.option(text(R.string.pico_pinch_touch), text(R.string.pico_pinch_touch_how),
+                !pinchMouse, () -> setPinchMouse(false)));
+        rows.add(PicoRow.option(text(R.string.pico_pinch_mouse), text(R.string.pico_pinch_mouse_how),
+                pinchMouse, () -> setPinchMouse(true)));
+        rows.add(PicoRow.header(text(R.string.pico_pad)));
+        rows.add(PicoRow.option(text(R.string.pico_pad_gamepad), text(R.string.pico_pad_gamepad_how),
+                !padMouse, () -> setPadMouse(false)));
+        rows.add(PicoRow.option(text(R.string.pico_pad_remote), text(R.string.pico_pad_remote_how),
+                padMouse, () -> setPadMouse(true)));
+        if (padMouse) {
+            rows.add(PicoRow.stepper(text(R.string.pico_pad_speed),
+                    text(padSpeed <= 0 ? R.string.pico_speed_slow
+                            : padSpeed == 1 ? R.string.pico_speed_normal : R.string.pico_speed_fast),
+                    () -> turnPadSpeed(-1), () -> turnPadSpeed(1)));
+            rows.add(PicoRow.text(text(R.string.pico_pad_keys)));
+        }
         rows.add(PicoRow.header(text(R.string.pico_screen)));
         rows.add(PicoRow.stepper(text(R.string.pico_size), current.getSizeText(),
                 () -> resize(-1), () -> resize(1)));
@@ -569,21 +593,6 @@ public final class PanelDriver {
             current.closePanel();
             current.resetPlace();
         }));
-        rows.add(PicoRow.header(text(R.string.pico_pinch)));
-        rows.add(PicoRow.option(text(R.string.pico_pinch_touch), text(R.string.pico_pinch_touch_how),
-                !pinchMouse, () -> setPinchMouse(false)));
-        rows.add(PicoRow.option(text(R.string.pico_pinch_mouse), text(R.string.pico_pinch_mouse_how),
-                pinchMouse, () -> setPinchMouse(true)));
-        rows.add(PicoRow.header(text(R.string.pico_pad)));
-        rows.add(PicoRow.toggle(text(R.string.pico_pad_mouse), padMouse, () -> {
-            padMouse = !padMouse;
-            prefs().edit().putBoolean(PAD_MOUSE, padMouse).apply();
-            if (game() != null) {
-                game().setPadAsMouse(padMouse);
-            }
-            showSettings();
-        }));
-        rows.add(PicoRow.text(text(R.string.pico_pad_keys)));
         rows.add(PicoRow.header(text(R.string.pico_bar)));
         rows.add(PicoRow.toggle(text(R.string.pico_video_buttons), videoButtons, () -> {
             videoButtons = !videoButtons;
@@ -591,6 +600,11 @@ public final class PanelDriver {
             updateBar();
             showSettings();
         }));
+        // What this stream was started with; it is the PC's own when the PC has settings.
+        PreferenceConfiguration with = PreferenceConfiguration.readPreferences(appContext);
+        rows.add(PicoRow.header(text(R.string.pico_set_quality)));
+        rows.add(PicoRow.text(appContext.getString(R.string.pico_stream_quality, with.width + "x" + with.height,
+                String.valueOf(with.fps), String.valueOf(with.bitrate / 1000))));
         current.showPanel(text(R.string.pico_settings), rows, null);
     }
 
@@ -623,6 +637,24 @@ public final class PanelDriver {
             screen.changeSize(steps);
             showSettings();
         }
+    }
+
+    private void setPadMouse(boolean mouse) {
+        padMouse = mouse;
+        prefs().edit().putBoolean(PAD_MOUSE, mouse).apply();
+        if (game() != null) {
+            game().setPadAsMouse(mouse);
+        }
+        showSettings();
+    }
+
+    private void turnPadSpeed(int steps) {
+        padSpeed = Math.max(0, Math.min(PAD_SPEEDS.length - 1, padSpeed + steps));
+        prefs().edit().putInt(PAD_SPEED, padSpeed).apply();
+        if (game() != null) {
+            game().setPadPointerSpeed(PAD_SPEEDS[padSpeed]);
+        }
+        showSettings();
     }
 
     private void setPinchMouse(boolean mouse) {
@@ -705,8 +737,11 @@ public final class PanelDriver {
             if (status == null && !hinted) {
                 // The PC's picture is there: the bar for a moment, and how to get it back.
                 hinted = true;
-                if (padMouse && game() != null) {
-                    game().setPadAsMouse(true);
+                if (game() != null) {
+                    game().setPadPointerSpeed(PAD_SPEEDS[padSpeed]);
+                    if (padMouse) {
+                        game().setPadAsMouse(true);
+                    }
                 }
                 on.holdBar(true);
                 on.holdBar(false);

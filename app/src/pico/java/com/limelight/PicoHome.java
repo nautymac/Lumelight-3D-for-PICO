@@ -4,7 +4,6 @@ import android.app.Service;
 import android.content.ComponentName;
 import android.content.Intent;
 import android.content.ServiceConnection;
-import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.net.Uri;
 import android.opengl.EGL14;
@@ -33,6 +32,7 @@ import com.limelight.nvstream.http.PairingManager;
 import com.limelight.nvstream.http.PairingManager.PairState;
 import com.limelight.nvstream.wol.WakeOnLanSender;
 import com.limelight.preferences.GlPreferences;
+import com.limelight.preferences.HostSettings;
 import com.limelight.preferences.PreferenceConfiguration;
 import com.limelight.preferences.StreamSettings;
 import com.limelight.utils.DebugReport;
@@ -43,13 +43,11 @@ import com.nautymac.lumelight.home.HomeActivity;
 import com.nautymac.lumelight.home.HomeApp;
 import com.nautymac.lumelight.home.HomeField;
 import com.nautymac.lumelight.home.HomePc;
-import com.nautymac.lumelight.home.HomeSetting;
 import com.nautymac.lumelight.home.HomeUi;
 
 import java.io.InputStream;
 import java.io.StringReader;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -58,23 +56,11 @@ import java.util.Map;
 /**
  * The first window on a PICO headset: the PCs, what is on them, and the settings one changes
  * often. It does what PcView and AppView do elsewhere, in a window of the headset's own kind
- * (the :picohome module), and leaves the long list of settings to StreamSettings.
+ * (the :picohome module). Its settings are PicoSettings.
  *
  * Nothing here uses a dialog or a toast of Android's: those come up in the flat style of a phone.
  */
 public class PicoHome extends HomeActivity implements HomeUi.Host {
-    private static final String RESOLUTION = "list_resolution";
-    private static final String FPS = "list_fps";
-    private static final String BITRATE = "seekbar_bitrate_kbps";
-    private static final String SOURCE = "render_mode_list";
-    private static final String LAYOUT = "stereo_output_mode_list";
-    private static final String LANGUAGE = "list_languages";
-    private static final String HOST_AUDIO = "checkbox_host_audio";
-    private static final String ALL = "all";
-    private static final String PROFILES = "profiles";
-    private static final String HELP = "help";
-    private static final int[] MBPS = {10, 20, 30, 50, 80, 100, 150, 200, 300};
-
     private final Map<String, ComputerDetails> computers = new LinkedHashMap<>();
     private final List<NvApp> apps = new ArrayList<>();
     private ComputerManagerService.ComputerManagerBinder manager;
@@ -85,6 +71,7 @@ public class PicoHome extends HomeActivity implements HomeUi.Host {
     /** The PC whose apps are shown, or null. */
     private String openId;
     private String appsRead;
+    private PicoSettings settings;
 
     private final ServiceConnection connection = new ServiceConnection() {
         @Override
@@ -112,6 +99,7 @@ public class PicoHome extends HomeActivity implements HomeUi.Host {
     @Override
     protected void onCreate(Bundle state) {
         getHome().setHost(this);
+        settings = new PicoSettings(this, getHome());
         super.onCreate(state);
         UiHelper.setLocale(this);
         PreferenceManager.setDefaultValues(this, R.xml.preferences, false);
@@ -310,6 +298,7 @@ public class PicoHome extends HomeActivity implements HomeUi.Host {
             menu.add(R.string.pico_server_page, () -> HelpLauncher.launchUrl(this,
                     "https://" + details.activeAddress.address + ":" + (details.guessExternalPort() + 1)));
         }
+        menu.add(R.string.pico_pc_settings, () -> settings.openPc(details.uuid, details.name));
         menu.add(R.string.pcview_menu_details, () ->
                 getHome().tell(getString(R.string.title_details), details.toString()));
         menu.add(R.string.pcview_menu_delete_pc, () -> getHome().ask(details.name,
@@ -324,6 +313,7 @@ public class PicoHome extends HomeActivity implements HomeUi.Host {
         }
         manager.removeComputer(details);
         new DiskAssetLoader(this).deleteAssetsForComputer(details.uuid);
+        HostSettings.clear(this, details.uuid);
         getSharedPreferences(AppView.HIDDEN_APPS_PREF_FILENAME, MODE_PRIVATE).edit()
                 .remove(details.uuid).apply();
         computers.remove(details.uuid);
@@ -568,133 +558,26 @@ public class PicoHome extends HomeActivity implements HomeUi.Host {
 
     // ---- settings ------------------------------------------------------------------------------
 
-    private SharedPreferences prefs() {
-        return PreferenceManager.getDefaultSharedPreferences(this);
-    }
-
-    private String[] texts(int array) {
-        return getResources().getStringArray(array);
-    }
-
-    private static int at(String[] values, String value) {
-        return Arrays.asList(values).indexOf(value);
-    }
-
-    /** The name of what is set, or the bare value of one that only the long list offers. */
-    private String named(int names, int values, String value) {
-        int i = at(texts(values), value);
-        return i < 0 ? value : texts(names)[i];
-    }
-
     private void showSettings() {
-        SharedPreferences prefs = prefs();
-        List<HomeSetting> rows = new ArrayList<>();
-        rows.add(HomeSetting.header(getString(R.string.pico_3d)));
-        String source = prefs.getString(SOURCE, "0");
-        rows.add(new HomeSetting(SOURCE, getString(R.string.pico_set_source),
-                named(R.array.render_mode_names, R.array.render_mode_values, source)));
-        if ("0".equals(source)) {
-            rows.add(new HomeSetting(LAYOUT, getString(R.string.pico_set_layout), named(
-                    R.array.stereo_output_mode_names, R.array.stereo_output_mode_values,
-                    prefs.getString(LAYOUT, "0"))));
-        }
-        rows.add(HomeSetting.header(getString(R.string.pico_set_picture)));
-        rows.add(new HomeSetting(RESOLUTION, getString(R.string.pico_set_resolution), named(
-                R.array.resolution_names, R.array.resolution_values,
-                prefs.getString(RESOLUTION, "1280x720"))));
-        rows.add(new HomeSetting(FPS, getString(R.string.pico_set_fps), named(
-                R.array.fps_names, R.array.fps_values, prefs.getString(FPS, "60"))));
-        rows.add(new HomeSetting(BITRATE, getString(R.string.pico_set_bitrate), mbps(bitrate() / 1000)));
-        rows.add(new HomeSetting(HOST_AUDIO, getString(R.string.title_checkbox_host_audio),
-                getString(prefs.getBoolean(HOST_AUDIO, false) ? R.string.yes : R.string.no)));
-        rows.add(HomeSetting.header(getString(R.string.pico_set_app)));
-        rows.add(new HomeSetting(LANGUAGE, getString(R.string.title_language_list), named(
-                R.array.language_names, R.array.language_values, prefs.getString(LANGUAGE, "default"))));
-        rows.add(new HomeSetting(PROFILES, getString(R.string.pico_set_profiles), ""));
-        rows.add(new HomeSetting(ALL, getString(R.string.pico_set_all), getString(R.string.pico_set_all_how)));
-        rows.add(new HomeSetting(HELP, getString(R.string.pico_help), ""));
-        getHome().setSettings(rows);
-    }
-
-    private static String mbps(int value) {
-        return value + " Mbps";
-    }
-
-    private int bitrate() {
-        return prefs().getInt(BITRATE, PreferenceConfiguration.getDefaultBitrate(this));
+        settings.show();
     }
 
     @Override
     public void onSetting(String key) {
-        switch (key) {
-            case SOURCE:
-                pick(key, R.string.pico_set_source, R.array.render_mode_names, R.array.render_mode_values, "0");
-                break;
-            case LAYOUT:
-                pick(key, R.string.pico_set_layout, R.array.stereo_output_mode_names,
-                        R.array.stereo_output_mode_values, "0");
-                break;
-            case RESOLUTION:
-                pick(key, R.string.pico_set_resolution, R.array.resolution_names, R.array.resolution_values,
-                        "1280x720");
-                break;
-            case FPS:
-                pick(key, R.string.pico_set_fps, R.array.fps_names, R.array.fps_values, "60");
-                break;
-            case LANGUAGE:
-                pick(key, R.string.title_language_list, R.array.language_names, R.array.language_values,
-                        "default");
-                break;
-            case BITRATE:
-                pickBitrate();
-                break;
-            case HOST_AUDIO:
-                prefs().edit().putBoolean(key, !prefs().getBoolean(key, false)).apply();
-                showSettings();
-                break;
-            case PROFILES:
-                startActivity(new Intent(this, ProfilesActivity.class));
-                break;
-            case ALL:
-                startActivity(new Intent(this, StreamSettings.class));
-                break;
-            case HELP:
-                HelpLauncher.launchSetupGuide(this);
-                break;
-            default:
-                break;
-        }
+        settings.onSetting(key);
     }
 
-    private void pickBitrate() {
-        List<String> names = new ArrayList<>();
-        int now = -1;
-        for (int i = 0; i < MBPS.length; i++) {
-            names.add(mbps(MBPS[i]));
-            if (MBPS[i] == bitrate() / 1000) {
-                now = i;
-            }
-        }
-        getHome().choose(getString(R.string.pico_set_bitrate), names, now, index -> {
-            prefs().edit().putInt(BITRATE, MBPS[index] * 1000).apply();
-            showSettings();
-        });
+    @Override
+    public void onSettingsBack() {
+        settings.back();
     }
 
-    private void pick(String key, int title, int names, int values, String usual) {
-        String[] all = texts(values);
-        getHome().choose(getString(title), Arrays.asList(texts(names)), at(all, prefs().getString(key, usual)),
-                index -> {
-                    SharedPreferences.Editor edit = prefs().edit().putString(key, all[index]);
-                    if (key.equals(RESOLUTION) || key.equals(FPS)) {
-                        // As the long list does: the right amount of data goes with the picture.
-                        edit.putInt(BITRATE, PreferenceConfiguration.getDefaultBitrate(
-                                key.equals(RESOLUTION) ? all[index] : prefs().getString(RESOLUTION, "1280x720"),
-                                key.equals(FPS) ? all[index] : prefs().getString(FPS, "60")));
-                    }
-                    edit.apply();
-                    showSettings();
-                });
+    @Override
+    public void onPcSettings() {
+        ComputerDetails details = openId == null ? null : computers.get(openId);
+        if (details != null) {
+            settings.openPc(details.uuid, details.name);
+        }
     }
 
     // ---- odds and ends -------------------------------------------------------------------------

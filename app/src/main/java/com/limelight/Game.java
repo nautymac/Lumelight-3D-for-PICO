@@ -38,6 +38,7 @@ import com.limelight.nvstream.input.KeyboardPacket;
 import com.limelight.nvstream.input.MouseButtonPacket;
 import com.limelight.nvstream.jni.MoonBridge;
 import com.limelight.preferences.GlPreferences;
+import com.limelight.preferences.HostSettings;
 import com.limelight.preferences.PreferenceConfiguration;
 import com.limelight.profiles.ProfilesManager;
 import com.limelight.ui.ExternalControllerView;
@@ -280,6 +281,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     public static final String EXTRA_APP_ID = "AppId";
     public static final String EXTRA_UNIQUEID = "UniqueId";
     public static final String EXTRA_PC_UUID = "UUID";
+    private Object hostSettings;
     public static final String EXTRA_PC_NAME = "PcName";
     public static final String EXTRA_APP_HDR = "HDR";
     public static final String EXTRA_SERVER_CERT = "ServerCert";
@@ -367,6 +369,9 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
         // Null on anything that is not a Leia lightfield device, including the ProMa King,
         // whose lens is always on and needs no backlight control.
+        // The settings of the PC this stream goes to, before anything reads a setting.
+        hostSettings = HostSettings.use(this, getIntent().getStringExtra(EXTRA_PC_UUID));
+
         leiaDisplay = PanelDriver.get(this);
 
         UiHelper.setLocale(this);
@@ -1741,6 +1746,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     @Override
     protected void onDestroy() {
         super.onDestroy();
+        HostSettings.release(hostSettings);
 
         // The panel's SDK was built with this activity and cannot outlive it: kept past here
         // it hands the next stream a reference to something destroyed, and quietly refuses to
@@ -3627,6 +3633,13 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     public void setPadAsMouse(boolean on) {
         if (controllerHandler != null) {
             controllerHandler.setPadAsMouse(on);
+        }
+    }
+
+    /** How fast a gamepad's stick moves the PC's pointer; 1 is the usual speed. */
+    public void setPadPointerSpeed(float speed) {
+        if (controllerHandler != null) {
+            controllerHandler.setPadPointerSpeed(speed);
         }
     }
 

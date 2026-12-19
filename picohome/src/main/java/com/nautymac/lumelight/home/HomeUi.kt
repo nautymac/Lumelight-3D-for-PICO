@@ -14,10 +14,41 @@ class HomePc(val id: String, val name: String, val status: String, val ready: Bo
 /** Something to start on a PC. [source] is handed back to [HomeUi.Host.picture]. */
 class HomeApp(val id: Int, val name: String, val running: Boolean, val source: Any)
 
-/** A line of the settings page; without a [key] it is a heading. */
-class HomeSetting(val key: String, val label: String, val value: String) {
+/**
+ * A line of a settings page. A plain one leads somewhere (another page, or a choice) and shows
+ * what is set now as its [value]; the other kinds are a heading, a sentence to read, a switch,
+ * and one of several of which one is [on].
+ */
+class HomeSetting
+private constructor(
+    val key: String,
+    val label: String,
+    val value: String,
+    val kind: Kind,
+    val on: Boolean,
+) {
+    enum class Kind {
+        ROW,
+        HEADER,
+        NOTE,
+        TOGGLE,
+        OPTION,
+    }
+
+    constructor(key: String, label: String, value: String) : this(key, label, value, Kind.ROW, false)
+
     companion object {
-        @JvmStatic fun header(label: String) = HomeSetting("", label, "")
+        @JvmStatic fun header(label: String) = HomeSetting("", label, "", Kind.HEADER, false)
+
+        @JvmStatic fun note(text: String) = HomeSetting("", text, "", Kind.NOTE, false)
+
+        @JvmStatic
+        fun toggle(key: String, label: String, value: String, on: Boolean) =
+            HomeSetting(key, label, value, Kind.TOGGLE, on)
+
+        @JvmStatic
+        fun option(key: String, label: String, value: String, on: Boolean) =
+            HomeSetting(key, label, value, Kind.OPTION, on)
     }
 }
 
@@ -46,6 +77,12 @@ class HomeUi internal constructor() {
 
         fun onSetting(key: String)
 
+        /** From a page of settings back to the one it was opened from. */
+        fun onSettingsBack()
+
+        /** The settings of the PC whose apps are shown. */
+        fun onPcSettings()
+
         /** The cover of an app, or null. Called on a background thread. */
         fun picture(source: Any): Bitmap?
     }
@@ -72,6 +109,9 @@ class HomeUi internal constructor() {
     var apps by mutableStateOf<List<HomeApp>?>(null)
 
     var settings by mutableStateOf<List<HomeSetting>>(emptyList())
+
+    /** The name of the page of settings that is open, or null on the first one. */
+    var settingsTitle by mutableStateOf<String?>(null)
 
     internal var dialog by mutableStateOf<HomeDialog?>(null)
 
@@ -123,6 +163,7 @@ class HomeUi internal constructor() {
     fun back(): Boolean {
         when {
             dialog != null -> dialog = null
+            tab == HomeTab.SETTINGS && settingsTitle != null -> host?.onSettingsBack()
             tab != HomeTab.PCS -> tab = HomeTab.PCS
             place != null -> host?.onBack()
             else -> return false

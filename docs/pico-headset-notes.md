@@ -190,3 +190,22 @@ has the focus; decoder behaviour when the screen window is closed mid-stream.
 - What is picked there is written to the settings `render_mode_list` and `stereo_output_mode_list`.
 - Checked on the emulator, where the converter itself never starts. The move into the converter on the headset's own
   decoder is not checked yet.
+
+## Settings in three depths, and a PC's own settings (2026-12-19)
+
+- The long list has 128 settings in 16 groups, some 50 of them for a phone (on-screen pads and keyboards, PIP,
+  orientation). `PicoSettings` shows the few that matter on a headset first, the rest that still mean something
+  under More by subject, and the long list itself last. The pages under More are lists of keys: name, choices and
+  limits of each setting are read from `preferences.xml` at run time, so nothing is described twice.
+- A page of settings is one more state of the settings tab (`HomeUi.settingsTitle`), not a window or a dialog; the
+  system's way back leaves it. A PC's page opened from the PCs goes back to the PCs.
+- A PC's own settings (`HostSettings`: resolution, frames a second, bitrate, codec) are kept by the PC's UUID and
+  laid over the common ones through the place where a settings profile already is
+  (`ProfilesManager.getOverlayingSharedPreferences`), from `Game.onCreate` to `onDestroy`. The stream that lays them
+  holds a token, because the `onDestroy` of the stream before can come after the next one has started.
+- Apollo does not say what GPU the PC has (`gputype` is GeForce Experience only), so "by the kind of PC" asks the
+  viewer: strong, average, weak.
+- Checked on the emulator: every page, the switches and choices, a number, the PC's page from both places; with
+  1080p set for the PC and 720p common, the screen for a stream to it is made 1920x1080, and 1280x720 again after
+  "back to the common settings". Not checked: the settings beside the picture during a stream in their new order,
+  and the pointer speed of a gamepad (the emulator's device may not start an app on the PC).

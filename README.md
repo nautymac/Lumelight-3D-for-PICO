@@ -26,6 +26,26 @@ Settings › 3D Settings:
   side by side or top and bottom under **3D Layout of the Stream**, or while streaming in the settings.
 - **3D Source › 2D to 3D** has the headset turn a flat picture into 3D. It can also be switched while streaming.
 
+## Settings
+
+The Settings tab of the first window shows only what one changes on a headset:
+
+| | |
+|---|---|
+| 3D | 2D-to-3D conversion and its depth, or the layout of a 3D picture the PC sends |
+| Pinch on the screen | a touch, or the mouse |
+| Controller | a gamepad, or mouse and remote; pointer speed |
+| Keyboard · Mouse | how text is sent, key layout; remote desktop mode, side buttons |
+| Picture quality | resolution, frames a second, bitrate |
+
+**More** holds the rest by subject (advanced picture, sound, controller, input, performance display, app), and
+at its end the old long list with everything. The settings beside the picture while streaming are in the same
+order and under the same names.
+
+**Each PC can have its own picture.** ⋯ on a PC, or the gear above its apps, opens *Settings of this PC*:
+resolution, frames a second, bitrate and codec, or all at once by the kind of PC (strong, average, weak). They
+are used for streams to that PC only; what is not set there follows the common settings.
+
 ## While streaming
 
 The PC opens straight ahead. **Look at a spot and pinch to touch it.** Pinch and move, and it scrolls as on a tablet. For programs made for a mouse, make the pinch a mouse in the settings.

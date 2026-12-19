@@ -200,10 +200,28 @@ public class ProfilesManager {
     public SharedPreferences getOverlayingSharedPreferences(Context context) {
         SharedPreferences base = androidx.preference.PreferenceManager.getDefaultSharedPreferences(context);
         SettingsProfile active = getActive();
-        if (active == null || active.getOptions() == null) {
+        Map<String, Object> host = hostPatch;
+        boolean profiled = active != null && active.getOptions() != null;
+        if (!profiled && host == null) {
             return base;
         }
-        return new OverlaySharedPreferences(base, active.getOptions());
+        if (host == null) {
+            return new OverlaySharedPreferences(base, active.getOptions());
+        }
+        // The PC being streamed to has the last word, over the profile and the common settings.
+        Map<String, Object> patch = new LinkedHashMap<>();
+        if (profiled) {
+            patch.putAll(active.getOptions());
+        }
+        patch.putAll(host);
+        return new OverlaySharedPreferences(base, patch);
+    }
+
+    private volatile Map<String, Object> hostPatch;
+
+    /** Settings of the PC being streamed to (see HostSettings); null or empty for none. */
+    public void setHostPatch(Map<String, Object> patch) {
+        hostPatch = patch == null || patch.isEmpty() ? null : patch;
     }
 
     /**

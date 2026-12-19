@@ -50,6 +50,7 @@ import com.pico.spatial.ui.design.IconButton
 import com.pico.spatial.ui.design.IconButtonDefaults
 import com.pico.spatial.ui.design.ListItem
 import com.pico.spatial.ui.design.PicoTheme
+import com.pico.spatial.ui.design.Switch
 import com.pico.spatial.ui.design.Text
 import com.pico.spatial.ui.design.TitleAlignment
 import com.pico.spatial.ui.design.TitleBar
@@ -238,7 +239,11 @@ private fun PcCard(home: HomeUi, pc: HomePc) {
 @Composable
 private fun AppsPage(home: HomeUi) {
     Column(Modifier.fillMaxSize()) {
-        PageTitle(home.place.orEmpty(), { home.host?.onBack() }) {}
+        PageTitle(home.place.orEmpty(), { home.host?.onBack() }) {
+            SmallIcon(R.drawable.home_settings, stringResource(R.string.home_pc_settings)) {
+                home.host?.onPcSettings()
+            }
+        }
         val apps = home.apps
         if (apps == null) {
             Nothing(stringResource(R.string.home_loading))
@@ -330,36 +335,76 @@ private fun Cover(home: HomeUi, app: HomeApp) {
 @Composable
 private fun SettingsPage(home: HomeUi) {
     Column(Modifier.fillMaxSize()) {
-        PageTitle(stringResource(R.string.home_tab_settings), null) {}
+        val title = home.settingsTitle
+        PageTitle(
+            title ?: stringResource(R.string.home_tab_settings),
+            if (title == null) null else ({ home.host?.onSettingsBack() }),
+        ) {}
         LazyColumn(
             Modifier.fillMaxSize(),
             contentPadding = BODY,
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             items(home.settings) { setting ->
-                if (setting.key.isEmpty()) {
-                    Text(
-                        setting.label,
-                        style = PicoTheme.typography.titleSmall,
-                        color = PicoTheme.colorScheme.labelSecondary,
-                        modifier = Modifier.padding(start = 4.dp, top = 12.dp),
-                    )
-                } else {
-                    ListItem(
-                        modifier = Modifier.fillMaxWidth().clickable { home.host?.onSetting(setting.key) },
-                        headlineContent = { Text(setting.label) },
-                        supportingContent =
-                            if (setting.value.isEmpty()) null
-                            else ({ Text(setting.value, maxLines = 1, overflow = TextOverflow.Ellipsis) }),
-                        trailingContent = {
-                            Icon(
-                                painterResource(R.drawable.home_right),
-                                contentDescription = null,
-                                tint = PicoTheme.colorScheme.labelTertiary,
-                                modifier = Modifier.size(20.dp),
-                            )
-                        },
-                    )
+                when (setting.kind) {
+                    HomeSetting.Kind.HEADER ->
+                        Text(
+                            setting.label,
+                            style = PicoTheme.typography.titleSmall,
+                            color = PicoTheme.colorScheme.labelSecondary,
+                            modifier = Modifier.padding(start = 4.dp, top = 12.dp),
+                        )
+                    HomeSetting.Kind.NOTE ->
+                        Text(
+                            setting.label,
+                            style = PicoTheme.typography.bodyMedium,
+                            color = PicoTheme.colorScheme.labelSecondary,
+                            modifier = Modifier.padding(horizontal = 4.dp, vertical = 6.dp),
+                        )
+                    else ->
+                        ListItem(
+                            modifier =
+                                Modifier.fillMaxWidth().clickable { home.host?.onSetting(setting.key) },
+                            headlineContent = { Text(setting.label) },
+                            supportingContent =
+                                if (setting.value.isEmpty()) null
+                                else
+                                    ({
+                                        Text(
+                                            setting.value,
+                                            maxLines = if (setting.kind == HomeSetting.Kind.ROW) 1 else 3,
+                                            overflow = TextOverflow.Ellipsis,
+                                        )
+                                    }),
+                            trailingContent = {
+                                when (setting.kind) {
+                                    // The whole line is the target; the switch only shows the state.
+                                    HomeSetting.Kind.TOGGLE ->
+                                        Switch(
+                                            checked = setting.on,
+                                            onCheckedChange = { home.host?.onSetting(setting.key) },
+                                        )
+                                    HomeSetting.Kind.OPTION ->
+                                        if (setting.on) {
+                                            Icon(
+                                                painterResource(
+                                                    com.nautymac.picostereo.R.drawable.picostereo_check
+                                                ),
+                                                contentDescription = null,
+                                                tint = PicoTheme.colorScheme.labelPrimary,
+                                                modifier = Modifier.size(24.dp),
+                                            )
+                                        }
+                                    else ->
+                                        Icon(
+                                            painterResource(R.drawable.home_right),
+                                            contentDescription = null,
+                                            tint = PicoTheme.colorScheme.labelTertiary,
+                                            modifier = Modifier.size(20.dp),
+                                        )
+                                }
+                            },
+                        )
                 }
             }
         }

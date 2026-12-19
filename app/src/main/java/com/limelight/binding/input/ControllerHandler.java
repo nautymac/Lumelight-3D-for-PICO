@@ -124,6 +124,12 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
 
     // Gamepads start out as a mouse (see setPadAsMouse).
     private boolean padAsMouse;
+    private volatile float padPointerSpeed = 1f;
+
+    /** How fast a stick moves the PC's pointer while a gamepad works the mouse; 1 is the usual speed. */
+    public void setPadPointerSpeed(float speed) {
+        padPointerSpeed = speed;
+    }
     private final GameGestures gestures;
     private final InputManager inputManager;
     private final Vibrator deviceVibrator;
@@ -2026,7 +2032,7 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
             }
             else {
                 // If X button is not pressed, base the movement on how much the stick is moved from the center
-                conn.sendMouseMove((short) vector.getX(), (short) -vector.getY());
+                conn.sendMouseMove((short) (vector.getX() * padPointerSpeed), (short) (-vector.getY() * padPointerSpeed));
             }
         }
     }
