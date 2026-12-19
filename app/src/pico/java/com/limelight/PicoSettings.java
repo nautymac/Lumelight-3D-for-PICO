@@ -1,15 +1,18 @@
 package com.limelight;
 
 import android.content.Context;
-import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.res.XmlResourceParser;
+import android.os.Build;
+import android.view.InputDevice;
 
 import androidx.preference.PreferenceManager;
 
 import com.limelight.preferences.HostSettings;
 import com.limelight.preferences.PreferenceConfiguration;
 import com.limelight.preferences.StreamSettings;
+import com.limelight.profiles.ProfilesManager;
+import com.limelight.profiles.SettingsProfile;
 import com.limelight.utils.DebugReport;
 import com.limelight.utils.HelpLauncher;
 import com.limelight.utils.PanelDriver;
@@ -28,7 +31,9 @@ import java.util.Collections;
 import java.util.Deque;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.UUID;
 
 /**
  * The settings of the first window on a PICO headset.
@@ -36,7 +41,10 @@ import java.util.Map;
  * The app has some 130 settings, most of them for a phone. Here they are in three depths: the
  * few one really changes on a headset (3D, what a pinch and a gamepad do, keyboard, mouse,
  * picture quality) on the first page; the rest that still mean something on a headset one step
- * down, under More, by subject; and the whole long list as it always was, last of all.
+ * down, under More, by subject; and the whole long list last of all, in the groups it always had.
+ *
+ * All of it is drawn here, in the first window: the list of the other devices (StreamSettings)
+ * and their profile screens are ordinary dark Android screens, which looked like another app.
  *
  * A page is rebuilt from the stored values every time it is shown, so it never shows a value
  * that something else has changed meanwhile. The same goes for the page of one PC's settings,
@@ -63,6 +71,19 @@ final class PicoSettings {
     private static final String PAGE_MORE = "more";
     private static final String PAGE_APP = "app";
     private static final String PAGE_PC = "pc:";
+    /** The whole list: "all" is its groups, "all/2" the third of them. */
+    private static final String PAGE_ALL = "all";
+    private static final String PAGE_PROFILES = "profiles";
+    /** One profile: "profile:<uuid>", and "profile:<uuid>/2" for what it sets in the third group. */
+    private static final String PAGE_PROFILE = "profile:";
+    private static final String PAGE_DEVICE = "device";
+
+    /** Groups that are drawn over a touch screen (buttons, a keyboard): nothing on a headset. */
+    private static final List<String> NOT_HERE = Arrays.asList(
+            "category_onscreen_controls", "category_special_key_layout");
+    /** Lines about that keyboard, and links to where the app this one comes from is released. */
+    private static final List<String> NOT_OURS = Arrays.asList(
+            "option_help_custom_keys", "option_software_release", "option_follow_update");
 
     /** The pages under More that are nothing but settings of the long list, by their keys. */
     private static final Object[][] MORE = {
@@ -87,8 +108,9 @@ final class PicoSettings {
 
     /** One setting of the long list, as preferences.xml describes it. */
     private static final class Info {
-        static final int BOOL = 0, LIST = 1, NUMBER = 2;
+        static final int BOOL = 0, LIST = 1, NUMBER = 2, TEXT = 3, LINK = 4, ACTION = 5;
         int kind;
+        String url = "";
         String title = "";
         String summary = "";
         String[] names = {};
@@ -100,6 +122,12 @@ final class PicoSettings {
         int usualNumber;
     }
 
+    /** A group of the long list. */
+    private static final class Group {
+        String title = "";
+        final List<String> keys = new ArrayList<>();
+    }
+
     private final PicoHome home;
     private final HomeUi ui;
     private final Deque<String> pages = new ArrayDeque<>();
@@ -107,6 +135,7 @@ final class PicoSettings {
     private final Map<String, String> pcNames = new HashMap<>();
     private List<HomeSetting> rows = new ArrayList<>();
     private Map<String, Info> infos;
+    private List<Group> groups;
     /** A PC's page was opened from the PCs, and going back from it leads there again. */
     private boolean fromPcs;
 
@@ -190,6 +219,16 @@ final class PicoSettings {
     private String build(String page) {
         SharedPreferences prefs = prefs();
         SharedPreferences screen = screenPrefs();
+        if (page.startsWith(PAGE_ALL + "/")) {
+            Group group = groups().get(Integer.parseInt(page.substring(PAGE_ALL.length() + 1)));
+            for (String key : group.keys) {
+                pref(key, 0, 0);
+            }
+            return group.title;
+        }
+        if (page.startsWith(PAGE_PROFILE)) {
+            return profile(page.substring(PAGE_PROFILE.length()));
+        }
         switch (page) {
             case PAGE_3D: {
                 boolean converts = converts(prefs);
@@ -255,15 +294,9 @@ final class PicoSettings {
                 note(R.string.pico_mouse_note);
                 return text(R.string.pico_set_mouse);
             case PAGE_QUALITY:
-                row(text(R.string.pico_set_resolution), named(R.array.resolution_names,
-                        R.array.resolution_values, prefs.getString(RESOLUTION, "1280x720")), () -> pick(
-                        RESOLUTION, R.string.pico_set_resolution, R.array.resolution_names,
-                        R.array.resolution_values, "1280x720"));
-                row(text(R.string.pico_set_fps), named(R.array.fps_names, R.array.fps_values,
-                        prefs.getString(FPS, "60")), () -> pick(FPS, R.string.pico_set_fps,
-                        R.array.fps_names, R.array.fps_values, "60"));
-                row(text(R.string.pico_set_bitrate), mbps(bitrate() / 1000), () -> pickBitrate(
-                        bitrate(), false, kbps -> prefs.edit().putInt(BITRATE, kbps).apply()));
+                pref(RESOLUTION, 0, 0);
+                pref(FPS, 0, 0);
+                pref(BITRATE, 0, 0);
                 note(R.string.pico_quality_note);
                 return text(R.string.pico_set_quality);
             case PAGE_MORE:
@@ -273,20 +306,54 @@ final class PicoSettings {
                 }
                 row(text(R.string.pico_more_app), "", () -> open(PAGE_APP));
                 header(R.string.pico_set_rest);
-                row(text(R.string.pico_set_all), text(R.string.pico_set_all_how),
-                        () -> home.startActivity(new Intent(home, StreamSettings.class)));
+                row(text(R.string.pico_set_all), text(R.string.pico_set_all_how), () -> open(PAGE_ALL));
                 return text(R.string.pico_set_more);
+            case PAGE_ALL: {
+                note(R.string.pico_all_note);
+                List<Group> all = groups();
+                for (int i = 0; i < all.size(); i++) {
+                    String id = PAGE_ALL + "/" + i;
+                    row(all.get(i).title, "", () -> open(id));
+                }
+                return text(R.string.pico_set_all);
+            }
+            case PAGE_PROFILES: {
+                note(R.string.pico_profiles_note);
+                SettingsProfile active = ProfilesManager.getInstance().getActive();
+                for (SettingsProfile profile : profiles()) {
+                    String id = PAGE_PROFILE + profile.getUuid();
+                    row(profile.getName(), profile == active ? text(R.string.pico_profile_in_use) : "",
+                            () -> open(id));
+                }
+                row(text(R.string.pico_profile_new), "", () -> ui.ask(text(R.string.pico_profile_new),
+                        text(R.string.pico_profile_new_how),
+                        Collections.singletonList(new HomeField(text(R.string.pico_profile_name), "", false)),
+                        text(R.string.pico_profile_make), values -> {
+                            String name = values[0].trim();
+                            long now = System.currentTimeMillis();
+                            SettingsProfile made = new SettingsProfile(UUID.randomUUID(), name.isEmpty()
+                                    ? text(R.string.pico_profile_numbered, profiles().size() + 1) : name,
+                                    now, now, new HashMap<>());
+                            ProfilesManager.getInstance().add(made);
+                            open(PAGE_PROFILE + made.getUuid());
+                        }));
+                return text(R.string.pico_set_profiles);
+            }
+            case PAGE_DEVICE:
+                device();
+                return text(R.string.pico_device);
             case PAGE_APP:
                 row(text(R.string.title_language_list), named(R.array.language_names,
                         R.array.language_values, prefs.getString(LANGUAGE, "default")), () -> pick(
                         LANGUAGE, R.string.title_language_list, R.array.language_names,
                         R.array.language_values, "default"));
-                row(text(R.string.pico_set_profiles), "",
-                        () -> home.startActivity(new Intent(home, ProfilesActivity.class)));
+                row(text(R.string.pico_set_profiles), ProfilesManager.getInstance().getActiveName(),
+                        () -> open(PAGE_PROFILES));
                 pref("checkbox_resume_without_confirm", 0, 0);
                 pref("checkbox_disable_warnings", 0, 0);
                 row(text(R.string.pico_help), "", () -> HelpLauncher.launchSetupGuide(home));
                 row(text(R.string.pico_debug_report), "", () -> DebugReport.send(home));
+                row(text(R.string.pico_device), "", () -> open(PAGE_DEVICE));
                 return text(R.string.pico_more_app);
             default:
                 for (Object[] more : MORE) {
@@ -396,6 +463,34 @@ final class PicoSettings {
      * here. One that this build does not have is left out.
      */
     private void pref(String key, int title, int how) {
+        // A few of the long list have more to them than their line in the file says.
+        switch (key) {
+            case LANGUAGE:
+                row(text(R.string.title_language_list), named(R.array.language_names, R.array.language_values,
+                        prefs().getString(LANGUAGE, "default")), () -> pick(LANGUAGE, R.string.title_language_list,
+                        R.array.language_names, R.array.language_values, "default"));
+                return;
+            case RESOLUTION:
+                row(text(R.string.pico_set_resolution), named(R.array.resolution_names,
+                        R.array.resolution_values, prefs().getString(RESOLUTION, "1280x720")), () -> pick(
+                        RESOLUTION, R.string.pico_set_resolution, R.array.resolution_names,
+                        R.array.resolution_values, "1280x720"));
+                return;
+            case FPS:
+                row(text(R.string.pico_set_fps), named(R.array.fps_names, R.array.fps_values,
+                        prefs().getString(FPS, "60")), () -> pick(FPS, R.string.pico_set_fps,
+                        R.array.fps_names, R.array.fps_values, "60"));
+                return;
+            case BITRATE:
+                row(text(R.string.pico_set_bitrate), mbps(bitrate() / 1000), () -> pickBitrate(
+                        bitrate(), false, kbps -> prefs().edit().putInt(BITRATE, kbps).apply()));
+                return;
+            case "pref_debug_info":
+                row(text(R.string.pico_device), "", () -> open(PAGE_DEVICE));
+                return;
+            default:
+                break;
+        }
         Info info = infos().get(key);
         if (info == null) {
             return;
@@ -423,6 +518,22 @@ final class PicoSettings {
                             }));
                     break;
                 }
+                case Info.TEXT: {
+                    String now = prefs.getString(key, info.usualText);
+                    row(label, now == null ? "" : now, () -> ui.ask(label, explained,
+                            Collections.singletonList(new HomeField("", now == null ? "" : now, false)),
+                            text(R.string.pico_set_change), values -> {
+                                typed(key, values[0].trim());
+                                show();
+                            }));
+                    break;
+                }
+                case Info.LINK:
+                    row(label, explained, () -> HelpLauncher.launchUrl(home, info.url));
+                    break;
+                case Info.ACTION:
+                    row(label, explained, () -> act(key));
+                    break;
                 default: {
                     int now = prefs.getInt(key, info.usualNumber);
                     row(label, now + (info.suffix.isEmpty() ? "" : " " + info.suffix), () -> ui.ask(label,
@@ -449,24 +560,123 @@ final class PicoSettings {
         }
     }
 
-    /** Reads what preferences.xml says about each setting: its kind, name, choices and limits. */
-    private Map<String, Info> infos() {
-        if (infos != null) {
-            return infos;
+    /** What a line of the long list does when it is not a value: a few have their own task. */
+    private void act(String key) {
+        switch (key) {
+            case "pref_debug_report":
+                DebugReport.send(home);
+                break;
+            case "pref_debug_info":
+                open(PAGE_DEVICE);
+                break;
+            case "share_performance_logs":
+                StreamSettings.SettingsFragment.sharePerformanceLogs(home);
+                break;
+            default:
+                break;
         }
+    }
+
+    /** A typed value of the long list. The three there are each read in their own way. */
+    private void typed(String key, String value) {
+        SharedPreferences.Editor edit = prefs().edit();
+        try {
+            if (value.isEmpty()) {
+                throw new NumberFormatException();
+            }
+            switch (key) {
+                case PreferenceConfiguration.CUSTOM_RESOLUTION_PREF_STRING: {
+                    String[] sides = value.split("x");
+                    if (sides.length != 2 || Integer.parseInt(sides[0]) <= 0 || Integer.parseInt(sides[1]) <= 0) {
+                        throw new NumberFormatException();
+                    }
+                    // As the long list does: what is typed is also what is asked for.
+                    edit.putString(key, value).putString(RESOLUTION, value);
+                    break;
+                }
+                case PreferenceConfiguration.CUSTOM_BITRATE_PREF_STRING: {
+                    int kbps = (int) (Float.parseFloat(value) * 1000);
+                    if (kbps <= 0) {
+                        throw new NumberFormatException();
+                    }
+                    edit.putString(key, value).putInt(BITRATE, kbps);
+                    break;
+                }
+                case PreferenceConfiguration.CUSTOM_REFRESH_RATE_PREF_STRING: {
+                    float rate = Float.parseFloat(value);
+                    if (rate <= 0) {
+                        throw new NumberFormatException();
+                    }
+                    edit.putString(key, String.format(Locale.US, "%.3f", rate)
+                            .replaceAll("0+$", "").replaceAll("\\.$", ""));
+                    break;
+                }
+                default:
+                    edit.putString(key, value);
+                    break;
+            }
+            edit.apply();
+        } catch (NumberFormatException e) {
+            ui.say(text(R.string.pref_error_occurred));
+        }
+    }
+
+    private Map<String, Info> infos() {
+        if (infos == null) {
+            read();
+        }
+        return infos;
+    }
+
+    private List<Group> groups() {
+        if (groups == null) {
+            read();
+        }
+        return groups;
+    }
+
+    /**
+     * Reads what preferences.xml says about each setting (its kind, name, choices and limits) and
+     * which group it is in.
+     */
+    private void read() {
         infos = new HashMap<>();
+        groups = new ArrayList<>();
+        Group group = null;
+        boolean skipped = false;
         try (XmlResourceParser xml = home.getResources().getXml(R.xml.preferences)) {
             for (int event = xml.getEventType(); event != XmlPullParser.END_DOCUMENT; event = xml.next()) {
+                String tag = xml.getName();
+                if (event == XmlPullParser.END_TAG && "PreferenceCategory".equals(tag)) {
+                    if (group != null && !group.keys.isEmpty()) {
+                        groups.add(group);
+                    }
+                    group = null;
+                    skipped = false;
+                    continue;
+                }
                 if (event != XmlPullParser.START_TAG) {
                     continue;
                 }
-                String tag = xml.getName();
                 String key = xml.getAttributeValue(ANDROID, "key");
-                if (key == null) {
+                if ("PreferenceCategory".equals(tag)) {
+                    skipped = NOT_HERE.contains(key);
+                    group = new Group();
+                    group.title = groupName(xml, key);
+                    continue;
+                }
+                if (key == null || skipped || NOT_OURS.contains(key)) {
                     continue;
                 }
                 Info info = new Info();
-                if (tag.endsWith("CheckBoxPreference") || tag.endsWith("SwitchPreference")) {
+                if (tag.endsWith("LanguagePreference")) {
+                    // Chosen like the other lists, but its names are not in the file.
+                    if (group != null) {
+                        group.keys.add(key);
+                    }
+                    continue;
+                } else if (tag.endsWith("CheckBoxPreference") || tag.endsWith("CheckboxPreference")
+                        || tag.endsWith("SwitchPreference")) {
                     info.kind = Info.BOOL;
                     info.usualBool = xml.getAttributeBooleanValue(ANDROID, "defaultValue", false);
                 } else if (tag.endsWith("ListPreference")) {
@@ -483,17 +693,243 @@ final class PicoSettings {
                     info.max = xml.getAttributeIntValue(ANDROID, "max", 100);
                     info.min = xml.getAttributeIntValue(SEEKBAR, "min", 1);
                     info.suffix = string(xml, "text");
+                } else if (tag.equals("EditTextPreference")) {
+                    info.kind = Info.TEXT;
+                    info.usualText = string(xml, "defaultValue");
+                } else if (tag.endsWith("WebLauncherPreference")) {
+                    info.kind = Info.LINK;
+                    info.url = xml.getAttributeValue(null, "url");
+                    if (info.url == null) {
+                        continue;
+                    }
+                } else if (tag.equals("Preference") && Arrays.asList("pref_debug_report",
+                        "pref_debug_info", "share_performance_logs").contains(key)) {
+                    info.kind = Info.ACTION;
                 } else {
+                    // Files to pick and layouts to reset, for what is drawn over a touch screen.
                     continue;
                 }
                 info.title = string(xml, "title");
                 info.summary = string(xml, "summary");
                 infos.put(key, info);
+                if (group != null) {
+                    group.keys.add(key);
+                }
             }
         } catch (Exception e) {
             LimeLog.warning("The list of settings was not read: " + e);
         }
-        return infos;
+    }
+
+    /** The name of a group. The app's own are partly English only, so the usual ones are named here. */
+    private String groupName(XmlResourceParser xml, String key) {
+        int id = xml.getAttributeResourceValue(ANDROID, "title", 0);
+        String name = id != 0 ? home.getResources().getResourceEntryName(id) : key == null ? "" : key;
+        switch (name) {
+            case "category_video_settings": return text(R.string.pico_group_picture);
+            case "category_3d_settings": return text(R.string.pico_3d);
+            case "category_video_advanced": return text(R.string.pico_more_video);
+            case "category_audio_settings": return text(R.string.pico_more_sound);
+            case "category_gamepad_settings": return text(R.string.pico_pad);
+            case "category_input_settings": return text(R.string.pico_group_input);
+            case "category_host_settings": return text(R.string.pico_group_host);
+            case "category_general_settings": return text(R.string.pico_group_general);
+            case "category_ui_settings": return text(R.string.pico_group_lists);
+            case "title_virtual_trackpad_settings": return text(R.string.pico_group_trackpad);
+            case "category_perf_monitor_settings": return text(R.string.pico_more_perf);
+            case "category_advanced_settings": return text(R.string.pico_group_advanced);
+            case "title_settings_misc": return text(R.string.pico_group_misc);
+            default: return id != 0 ? home.getString(id) : name;
+        }
+    }
+
+    // ---- profiles ------------------------------------------------------------------------------
+
+    private List<SettingsProfile> profiles() {
+        List<SettingsProfile> all = ProfilesManager.getInstance().getProfiles();
+        Collections.sort(all, (a, b) -> Long.compare(a.getCreatedUtc(), b.getCreatedUtc()));
+        return all;
+    }
+
+    /** The page of one profile ("<uuid>"), or of what it sets in one group ("<uuid>/<n>"). */
+    private String profile(String id) {
+        int slash = id.indexOf('/');
+        String uuid = slash < 0 ? id : id.substring(0, slash);
+        SettingsProfile profile = null;
+        for (SettingsProfile one : ProfilesManager.getInstance().getProfiles()) {
+            if (one.getUuid().toString().equals(uuid)) {
+                profile = one;
+            }
+        }
+        if (profile == null) {
+            return text(R.string.pico_set_profiles);
+        }
+        SettingsProfile shown = profile;
+        if (slash >= 0) {
+            Group group = groups().get(Integer.parseInt(id.substring(slash + 1)));
+            note(R.string.pico_profile_group_note);
+            for (String key : group.keys) {
+                profilePref(shown, key);
+            }
+            return shown.getName() + " · " + group.title;
+        }
+        ProfilesManager manager = ProfilesManager.getInstance();
+        boolean active = manager.getActive() == shown;
+        toggle(text(R.string.pico_profile_use), text(R.string.pico_profile_use_how), active, () -> {
+            manager.setActive(active ? null : shown.getUuid());
+            show();
+        });
+        row(text(R.string.pico_profile_name), shown.getName(), () -> ui.ask(text(R.string.pico_profile_name),
+                "", Collections.singletonList(new HomeField("", shown.getName(), false)),
+                text(R.string.pico_set_change), values -> {
+                    if (!values[0].trim().isEmpty()) {
+                        shown.setName(values[0].trim());
+                        shown.setModifiedUtc(System.currentTimeMillis());
+                        manager.update(shown);
+                    }
+                    show();
+                }));
+        header(R.string.pico_profile_sets);
+        List<Group> all = groups();
+        for (int i = 0; i < all.size(); i++) {
+            int set = 0;
+            for (String key : all.get(i).keys) {
+                Info info = infos().get(key);
+                if (info != null && info.kind <= Info.NUMBER && options(shown).containsKey(key)) {
+                    set++;
+                }
+            }
+            String page = PAGE_PROFILE + uuid + "/" + i;
+            row(all.get(i).title, set == 0 ? "" : text(R.string.pico_profile_set_count, set), () -> open(page));
+        }
+        header(R.string.pico_set_rest);
+        row(text(R.string.pico_profile_delete), "", () -> ui.ask(text(R.string.pico_profile_delete),
+                text(R.string.pico_profile_delete_sure, shown.getName()), Collections.emptyList(),
+                text(R.string.pico_profile_delete), values -> {
+                    manager.delete(shown.getUuid());
+                    back();
+                }));
+        return shown.getName();
+    }
+
+    private static Map<String, Object> options(SettingsProfile profile) {
+        Map<String, Object> options = profile.getOptions();
+        return options == null ? Collections.emptyMap() : options;
+    }
+
+    /** Sets what a profile says about one setting; null takes it out, and the common one counts. */
+    private void set(SettingsProfile profile, String key, Object value) {
+        Map<String, Object> options = new HashMap<>(options(profile));
+        if (value == null) {
+            options.remove(key);
+        } else {
+            options.put(key, value);
+        }
+        profile.setOptions(options);
+        profile.setModifiedUtc(System.currentTimeMillis());
+        ProfilesManager.getInstance().update(profile);
+        show();
+    }
+
+    /** A setting of the long list as a profile has it: its own value, or the common one. */
+    private void profilePref(SettingsProfile profile, String key) {
+        Info info = infos().get(key);
+        if (info == null || info.kind > Info.NUMBER) {
+            return;
+        }
+        SharedPreferences prefs = prefs();
+        Object own = options(profile).get(key);
+        String follow = text(R.string.pico_pc_follow);
+        try {
+            switch (info.kind) {
+                case Info.BOOL: {
+                    Boolean mine = own instanceof Boolean ? (Boolean) own : null;
+                    row(info.title, mine != null ? onOff(mine)
+                            : text(R.string.pico_pc_common, onOff(prefs.getBoolean(key, info.usualBool))),
+                            () -> ui.choose(info.title, Arrays.asList(follow, onOff(true), onOff(false)),
+                                    mine == null ? 0 : mine ? 1 : 2,
+                                    index -> set(profile, key, index == 0 ? null : index == 1)));
+                    break;
+                }
+                case Info.LIST: {
+                    String mine = own instanceof String ? (String) own : null;
+                    String common = prefs.getString(key, info.usualText);
+                    List<String> names = new ArrayList<>();
+                    names.add(follow);
+                    names.addAll(Arrays.asList(info.names));
+                    row(info.title, mine != null ? nameOf(info, mine)
+                            : text(R.string.pico_pc_common, nameOf(info, common)),
+                            () -> ui.choose(info.title, names, mine == null ? 0 : at(info.values, mine) + 1,
+                                    index -> set(profile, key, index == 0 ? null : info.values[index - 1])));
+                    break;
+                }
+                default: {
+                    // Read back from the file, a number is no longer a whole one.
+                    Integer mine = own instanceof Number ? ((Number) own).intValue() : null;
+                    String unit = info.suffix.isEmpty() ? "" : " " + info.suffix;
+                    row(info.title, mine != null ? mine + unit
+                            : text(R.string.pico_pc_common, prefs.getInt(key, info.usualNumber) + unit),
+                            () -> ui.ask(info.title, text(R.string.pico_profile_range, info.min, info.max),
+                                    Collections.singletonList(new HomeField("",
+                                            mine == null ? "" : String.valueOf(mine), true)),
+                                    text(R.string.pico_set_change), values -> {
+                                        String typed = values[0].trim();
+                                        try {
+                                            Integer wanted = typed.isEmpty() ? null : Integer.valueOf(typed);
+                                            if (wanted != null && (wanted < info.min || wanted > info.max)) {
+                                                throw new NumberFormatException();
+                                            }
+                                            set(profile, key, wanted);
+                                        } catch (NumberFormatException e) {
+                                            ui.say(text(R.string.pico_range_bad, info.min, info.max));
+                                        }
+                                    }));
+                    break;
+                }
+            }
+        } catch (ClassCastException e) {
+            LimeLog.warning("Setting " + key + " left out: " + e);
+        }
+    }
+
+    private String onOff(boolean on) {
+        return text(on ? R.string.pico_on : R.string.pico_off);
+    }
+
+    private static String nameOf(Info info, String value) {
+        int i = at(info.values, value);
+        return i < 0 ? (value == null ? "" : value) : info.names[i];
+    }
+
+    // ---- this headset --------------------------------------------------------------------------
+
+    /** What the old "debug info" screen told, without its test of a phone's vibration motor. */
+    private void device() {
+        rows.add(HomeSetting.note(text(R.string.debug_info_brand_model) + " " + Build.MANUFACTURER
+                + " " + Build.MODEL + "\n" + text(R.string.debug_info_android_version) + " "
+                + Build.VERSION.RELEASE + " (API " + Build.VERSION.SDK_INT + ")\n"
+                + text(R.string.debug_info_kernel_version) + " " + System.getProperty("os.version")));
+        header(R.string.pico_device_pads);
+        int pads = 0;
+        for (int id : InputDevice.getDeviceIds()) {
+            InputDevice device = InputDevice.getDevice(id);
+            if (device == null || device.isVirtual()) {
+                continue;
+            }
+            int sources = device.getSources();
+            if ((sources & InputDevice.SOURCE_GAMEPAD) != InputDevice.SOURCE_GAMEPAD
+                    && (sources & InputDevice.SOURCE_JOYSTICK) != InputDevice.SOURCE_JOYSTICK) {
+                continue;
+            }
+            pads++;
+            rows.add(HomeSetting.note(device.getName() + "\n" + text(R.string.debug_info_vid_pid) + " "
+                    + String.format(Locale.US, "%04x_%04x", device.getVendorId(), device.getProductId())
+                    + "\n" + text(R.string.debug_info_vibration) + " " + text(device.getVibrator().hasVibrator()
+                    ? R.string.debug_info_supported : R.string.debug_info_not_supported)));
+        }
+        if (pads == 0) {
+            note(R.string.pico_device_no_pad);
+        }
     }
 
     private String string(XmlResourceParser xml, String name) {

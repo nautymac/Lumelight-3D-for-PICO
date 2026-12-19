@@ -60,7 +60,7 @@ import java.util.Map;
  *
  * Nothing here uses a dialog or a toast of Android's: those come up in the flat style of a phone.
  */
-public class PicoHome extends HomeActivity implements HomeUi.Host {
+public class PicoHome extends HomeActivity implements HomeUi.Host, DebugReport.Asker {
     private final Map<String, ComputerDetails> computers = new LinkedHashMap<>();
     private final List<NvApp> apps = new ArrayList<>();
     private ComputerManagerService.ComputerManagerBinder manager;
@@ -581,6 +581,12 @@ public class PicoHome extends HomeActivity implements HomeUi.Host {
     }
 
     // ---- odds and ends -------------------------------------------------------------------------
+
+    /** The questions of the debug report, in this window's own dialog. */
+    @Override
+    public void ask(String title, String message, String[] choices, Runnable[] acts) {
+        getHome().choose(title, message, java.util.Arrays.asList(choices), index -> acts[index].run());
+    }
 
     private void say(String text) {
         runOnUiThread(() -> getHome().say(text));

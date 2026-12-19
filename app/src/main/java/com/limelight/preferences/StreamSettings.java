@@ -786,47 +786,7 @@ public class StreamSettings extends AppCompatActivity {
                 _pref.setOnPreferenceClickListener(new Preference.OnPreferenceClickListener() {
                     @Override
                     public boolean onPreferenceClick(Preference preference) {
-                        Context context = preference.getContext();
-                        PerformanceDataTracker tracker = new PerformanceDataTracker();
-                        String logs = tracker.getLog(context);
-
-                        if (logs == null || logs.trim().isEmpty()) {
-                            Toast.makeText(context, context.getString(R.string.toast_no_logs), Toast.LENGTH_SHORT).show();
-                            return false;
-                        }
-
-                        String prefixMessage = context.getString(R.string.email_prefix_message);
-                        String emailRecipient = context.getString(R.string.email_recipient);
-                        String emailSubject = context.getString(R.string.email_subject);
-                        String chooserTitle = context.getString(R.string.email_chooser_title);
-                        String noEmailClientsMsg = context.getString(R.string.toast_no_email_clients);
-
-                        try {
-                            File cacheDir = context.getCacheDir();
-                            File logFile = new File(cacheDir, "artemistics_logs.txt");
-                            try (FileOutputStream fos = new FileOutputStream(logFile)) {
-                                fos.write(logs.getBytes(StandardCharsets.UTF_8));
-                            }
-
-                            Uri logFileUri = FileProvider.getUriForFile(context,
-                                    context.getPackageName() + ".fileprovider",
-                                    logFile);
-
-                            Intent emailIntent = new Intent(Intent.ACTION_SEND);
-                            emailIntent.setType("text/plain");
-                            emailIntent.putExtra(Intent.EXTRA_EMAIL, new String[]{emailRecipient});
-                            emailIntent.putExtra(Intent.EXTRA_SUBJECT, emailSubject);
-                            emailIntent.putExtra(Intent.EXTRA_TEXT, prefixMessage);
-                            emailIntent.putExtra(Intent.EXTRA_STREAM, logFileUri);
-
-                            emailIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-
-                            context.startActivity(Intent.createChooser(emailIntent, chooserTitle));
-                        } catch (IOException e) {
-                            Log.d("PerformanceDataTracker", "Error creating log file");
-                        } catch (android.content.ActivityNotFoundException ex) {
-                            Toast.makeText(context, noEmailClientsMsg, Toast.LENGTH_SHORT).show();
-                        }
+                        sharePerformanceLogs(preference.getContext());
                         return false;
                     }
                 });
@@ -985,6 +945,50 @@ public class StreamSettings extends AppCompatActivity {
                         return false;
                     }
                 });
+            }
+        }
+
+        /** Hands the collected performance logs to a mail app. */
+        public static void sharePerformanceLogs(Context context) {
+            PerformanceDataTracker tracker = new PerformanceDataTracker();
+            String logs = tracker.getLog(context);
+
+            if (logs == null || logs.trim().isEmpty()) {
+                Toast.makeText(context, context.getString(R.string.toast_no_logs), Toast.LENGTH_SHORT).show();
+                return;
+            }
+
+            String prefixMessage = context.getString(R.string.email_prefix_message);
+            String emailRecipient = context.getString(R.string.email_recipient);
+            String emailSubject = context.getString(R.string.email_subject);
+            String chooserTitle = context.getString(R.string.email_chooser_title);
+            String noEmailClientsMsg = context.getString(R.string.toast_no_email_clients);
+
+            try {
+                File cacheDir = context.getCacheDir();
+                File logFile = new File(cacheDir, "artemistics_logs.txt");
+                try (FileOutputStream fos = new FileOutputStream(logFile)) {
+                    fos.write(logs.getBytes(StandardCharsets.UTF_8));
+                }
+
+                Uri logFileUri = FileProvider.getUriForFile(context,
+                        context.getPackageName() + ".fileprovider",
+                        logFile);
+
+                Intent emailIntent = new Intent(Intent.ACTION_SEND);
+                emailIntent.setType("text/plain");
+                emailIntent.putExtra(Intent.EXTRA_EMAIL, new String[]{emailRecipient});
+                emailIntent.putExtra(Intent.EXTRA_SUBJECT, emailSubject);
+                emailIntent.putExtra(Intent.EXTRA_TEXT, prefixMessage);
+                emailIntent.putExtra(Intent.EXTRA_STREAM, logFileUri);
+
+                emailIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+
+                context.startActivity(Intent.createChooser(emailIntent, chooserTitle));
+            } catch (IOException e) {
+                Log.d("PerformanceDataTracker", "Error creating log file");
+            } catch (android.content.ActivityNotFoundException ex) {
+                Toast.makeText(context, noEmailClientsMsg, Toast.LENGTH_SHORT).show();
             }
         }
 

@@ -53,7 +53,8 @@ empty control window stood straight ahead. Now:
   PCs, what is on one of them, and the settings one changes often. It does the work of `PcView` and
   `AppView`, which stay for shortcuts and links; whatever opens `PcView` ends up in `PicoHome`
   (`PicoBackButton`). Questions and messages go through `HomeUi`, never through Android's dialogs.
-  The long settings, profiles and help are still ordinary Android screens.
+  The long settings and the profiles were ordinary Android screens until 2026-12-19 (see "No dark screens
+  left" below); help opens in the headset's browser.
 - **Every screen but the first has a back button** (`PicoBackButton`). A headset window has
   neither Android's back button nor its gesture.
 - The PC and app lists and the settings use larger copies of their layouts in `src/pico/res`.
@@ -209,3 +210,21 @@ has the focus; decoder behaviour when the screen window is closed mid-stream.
   1080p set for the PC and 720p common, the screen for a stream to it is made 1920x1080, and 1280x720 again after
   "back to the common settings". Not checked: the settings beside the picture during a stream in their new order,
   and the pointer speed of a gamepad (the emulator's device may not start an app on the PC).
+
+## No dark screens left (2026-12-19)
+
+- The long list (`StreamSettings`), the profile screens and "debug info" were ordinary dark Android screens, and
+  from the first window they looked like another app. They are pages of the settings tab now (`PicoSettings`):
+  "All settings" is the groups of `preferences.xml`, each a page made from the file like the pages under More.
+- Left out there: the two groups drawn over a touch screen (on-screen controls, special key layout) with their
+  files to pick and layouts to reset, and the links to where the app this one comes from is released.
+- A profile here is a patch: only what it sets is in it, and each line is "follow the common setting" or a value
+  (the old editor stored a copy of everything; such a profile shows every line as set). A number read back from
+  the profiles file is a `Double`, so it is read as a `Number`.
+- The two questions of the debug report (after a crash, and where to send it) go through `DebugReport.Asker`,
+  which the first window implements with its own dialog. The error of a stream that does not start was already
+  drawn by the stream's own panel (`StreamOverlay.host()`).
+- Checked on the emulator, in Korean and partly in English: the groups and their pages, a profile made, one
+  value set in it (stored as `{"checkbox_flip_face_buttons":true}`), put in use, deleted; the device page; the
+  debug report's question. Not checked: on the headset; a typed resolution or refresh rate; sharing the
+  performance log.

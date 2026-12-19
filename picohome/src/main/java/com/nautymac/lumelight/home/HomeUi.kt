@@ -145,6 +145,11 @@ class HomeUi internal constructor() {
         dialog = HomeDialog(title, "", options, selected, choice, emptyList(), null, null)
     }
 
+    /** The same, with something to read above the choices. */
+    fun choose(title: String, message: String, options: List<String>, choice: Choice) {
+        dialog = HomeDialog(title, message, options, -1, choice, emptyList(), null, null)
+    }
+
     /** Asks for [fields], or for a yes when there are none. */
     fun ask(title: String, message: String, fields: List<HomeField>, confirm: String, answer: Answer) {
         dialog = HomeDialog(title, message, emptyList(), -1, null, fields, confirm, answer)

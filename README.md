@@ -39,8 +39,8 @@ The Settings tab of the first window shows only what one changes on a headset:
 | Picture quality | resolution, frames a second, bitrate |
 
 **More** holds the rest by subject (advanced picture, sound, controller, input, performance display, app), and
-at its end the old long list with everything. The settings beside the picture while streaming are in the same
-order and under the same names.
+at its end **All settings**, every remaining setting by subject. Settings profiles (under More → App) are edited
+in the same pages. The settings beside the picture while streaming are in the same order and under the same names.
 
 **Each PC can have its own picture.** ⋯ on a PC, or the gear above its apps, opens *Settings of this PC*:
 resolution, frames a second, bitrate and codec, or all at once by the kind of PC (strong, average, weak). They

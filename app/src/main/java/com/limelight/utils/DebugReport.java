@@ -201,12 +201,29 @@ public final class DebugReport {
         new File(context.getFilesDir(), CRASH_FILE).delete();
     }
 
+    /**
+     * A window that puts these questions in its own way, where Android's dialog would look like
+     * another app's (the first window on a headset).
+     */
+    public interface Asker {
+        /** Shows the choices; the one picked runs its act, and closing the question runs none. */
+        void ask(String title, String message, String[] choices, Runnable[] acts);
+    }
+
     /** Offered once at launch after the app went down on its own. */
     public static void promptAfterCrash(final Activity activity) {
         if (crashPrompted || !hasPendingCrash(activity)) {
             return;
         }
         crashPrompted = true;
+        if (activity instanceof Asker) {
+            ((Asker) activity).ask(activity.getString(R.string.debug_report_crash_title),
+                    activity.getString(R.string.debug_report_crash_message),
+                    new String[]{activity.getString(R.string.debug_report_crash_send),
+                            activity.getString(R.string.debug_report_crash_dismiss)},
+                    new Runnable[]{() -> send(activity), () -> clearPendingCrash(activity)});
+            return;
+        }
         new AlertDialog.Builder(activity)
                 .setTitle(R.string.debug_report_crash_title)
                 .setMessage(R.string.debug_report_crash_message)
@@ -285,6 +302,23 @@ public final class DebugReport {
                 : activity.getString(R.string.debug_report_saved_in_app);
         if (bundleName != null) {
             where = where + "\n" + Environment.DIRECTORY_DOWNLOADS + "/" + bundleName;
+        }
+
+        if (activity instanceof Asker) {
+            boolean mail = !BuildConfig.REPORT_EMAIL.isEmpty();
+            String[] choices = mail
+                    ? new String[]{activity.getString(R.string.debug_report_github),
+                    activity.getString(R.string.debug_report_mail),
+                    activity.getString(R.string.debug_report_share)}
+                    : new String[]{activity.getString(R.string.debug_report_github),
+                    activity.getString(R.string.debug_report_share)};
+            Runnable issue = () -> openIssue(activity, report);
+            Runnable share = () -> shareFile(activity, file, bundle);
+            ((Asker) activity).ask(activity.getString(R.string.debug_report_dialog_title),
+                    activity.getString(R.string.debug_report_dialog_message, where), choices, mail
+                            ? new Runnable[]{issue, () -> sendMail(activity, file, bundle, report), share}
+                            : new Runnable[]{issue, share});
+            return;
         }
 
         AlertDialog.Builder dialog = new AlertDialog.Builder(activity)

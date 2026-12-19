@@ -58,8 +58,8 @@
     <string name="pico_set_bitrate">Data rate</string>
     <string name="pico_set_app">App</string>
     <string name="pico_set_profiles">Profiles</string>
-    <string name="pico_set_all">All settings (for experts)</string>
-    <string name="pico_set_all_how">The old long list, with everything for a phone in it</string>
+    <string name="pico_set_all">All settings</string>
+    <string name="pico_set_all_how">Every remaining setting, by subject</string>
     <string name="pico_server_page">Open the PC\'s Apollo page</string>
     <string name="pico_apps">Show its apps</string>
     <string name="pico_start_virtual">Start on a virtual display</string>
@@ -138,4 +138,35 @@
     <string name="pico_pc_low">Weak PC or laptop  ·  720p · 60 FPS</string>
     <string name="pico_pc_reset">Back to the common settings</string>
     <string name="pico_stream_quality">%1$s · %2$s FPS · %3$s Mbps\nChanged in the settings of the first window. Each PC can have its own.</string>
+
+    <!-- The whole list, profiles and the device page, in the first window -->
+    <string name="pico_all_note">This list is shared with phones and tablets, so some of it does nothing on a headset.</string>
+    <string name="pico_group_picture">Picture</string>
+    <string name="pico_group_input">Input</string>
+    <string name="pico_group_host">On the PC</string>
+    <string name="pico_group_general">General</string>
+    <string name="pico_group_lists">How lists look</string>
+    <string name="pico_group_trackpad">Virtual trackpad</string>
+    <string name="pico_group_advanced">Advanced</string>
+    <string name="pico_group_misc">Other</string>
+    <string name="pico_profiles_note">A profile is a set of settings. What the profile in use sets takes the place of the common settings. For a different picture quality per PC, ⋯ → Settings for this PC in the list of PCs is simpler.</string>
+    <string name="pico_profile_in_use">In use</string>
+    <string name="pico_profile_new">New profile</string>
+    <string name="pico_profile_new_how">Give it a name and an empty profile is made. In it, choose only the settings it should change.</string>
+    <string name="pico_profile_name">Name</string>
+    <string name="pico_profile_make">Make</string>
+    <string name="pico_profile_numbered">Profile %1$d</string>
+    <string name="pico_profile_use">Use this profile</string>
+    <string name="pico_profile_use_how">When on, what is set below takes the place of the common settings. Only one profile is in use at a time.</string>
+    <string name="pico_profile_sets">What this profile sets</string>
+    <string name="pico_profile_set_count">%1$d set</string>
+    <string name="pico_profile_group_note">What is not set here follows the common settings.</string>
+    <string name="pico_profile_delete">Delete profile</string>
+    <string name="pico_profile_delete_sure">The profile \"%1$s\" will be deleted. The common settings stay as they are.</string>
+    <string name="pico_profile_range">A number from %1$d to %2$d. Leave it empty to follow the common setting.</string>
+    <string name="pico_on">On</string>
+    <string name="pico_off">Off</string>
+    <string name="pico_device">Device and controllers</string>
+    <string name="pico_device_pads">Connected controllers</string>
+    <string name="pico_device_no_pad">No controller is connected.</string>
 </resources>
