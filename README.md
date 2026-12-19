@@ -10,8 +10,9 @@ Streams your PC to a PICO headset (PICO OS 6) and shows it in 3D. Based on Moonl
 [Artemis](https://github.com/ClassicOldSong/moonlight-android). The stream is decoded straight onto a
 screen that gives each eye its own half. Nothing is captured from the display.
 
-> **Work in progress.** Tested on the PICO emulator 6.3.0 up to the point of connecting. A real stream on
-> a headset is not yet confirmed.
+> **Work in progress.** Used on a PICO Space Pro (PICO OS 6.3.1): streams in 3D, a pinch as a touch, the menu on
+> a held pinch and a gamepad as a remote work there. What was added last is checked on the emulator only; the
+> notes of each pre-release say what.
 
 ## What you need
 
