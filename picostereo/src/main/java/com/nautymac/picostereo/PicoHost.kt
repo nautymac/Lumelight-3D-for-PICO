@@ -69,6 +69,18 @@ object PicoHost {
     internal val active: ComponentActivity?
         get() = host.get()?.takeIf { root != null && !it.isFinishing && !it.isDestroyed }
 
+    /** The activity in the SDK's window now, if any. */
+    @JvmStatic
+    fun current(): ComponentActivity? = active
+
+    /**
+     * [intent] as if it had come through the SDK's window: for handing a new one straight to the
+     * activity that is in it already (then recreated), rather than asking PICO OS for the window
+     * again, which replaced that activity and then closed the window.
+     */
+    @JvmStatic
+    fun asHosted(intent: Intent): Intent = Intent(intent).putExtra(CARRIED, Bundle.EMPTY)
+
     /** Whether [activity] came up in the SDK's window. */
     @JvmStatic
     fun isHosted(activity: ComponentActivity): Boolean = activity.intent?.hasExtra(CARRIED) == true
