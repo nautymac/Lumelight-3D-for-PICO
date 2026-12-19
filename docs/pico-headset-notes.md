@@ -241,3 +241,29 @@ has the focus; decoder behaviour when the screen window is closed mid-stream.
   The codec's line says beside its name that AV1 looks better where the PC supports it.
 - Checked on the emulator: "average" and "it has" store 2560x1440, 90, 50000 kbps and `forceav1` for that PC.
   Not measured: latency and picture of AV1 against HEVC on the headset.
+
+## One window for a stream (2026-12-19, emulator only so far)
+
+- A stream had three windows: the first window, the stream's own activity (`Game`, a plain dark window that
+  must stay in sight or the stream stops) and the screen window with the picture. Now `Game` is the activity of
+  a window of the SDK's and the picture is shown inside it (`PicoHost` in `:picostereo`, as in DroidDeck 3D):
+  `Game.onCreate` first asks `PanelDriver.passOn`, which starts the activity again through
+  `openWindowContainer` and ends this instance; the second instance gives its views to `PanelDriver.setContent`
+  instead of `setContentView`. `findViewById` is answered from those views, which are not the activity's content.
+- The first window closes when the stream's window is up (`PicoHome.leaveToStream`) and is opened again when
+  the stream ends (`PicoHome.back`), at the apps of the PC it was showing. Hidden instead of closed, PICO OS
+  would bring it back after the task list.
+- What had to change for it:
+  - `activity_game` is a `<merge>`: it is inflated into a frame of its own for the hosted window.
+  - `Game`'s theme on a headset is a see-through one (`PicoStreamTheme`). Around an opaque activity PICO OS
+    shows black wherever the picture is not, which showed as soon as the picture made room for the settings.
+    The window's format and background were already transparent; it is the activity's `windowIsTranslucent`.
+  - No pointer capture in the hosted window: the pinch on the picture is in the same window now.
+  - `PicoStreamView` (the hint in the stream's old window) draws nothing there.
+- `adb shell setprop log.tag.LumelightOldWindows DEBUG` brings the three windows back for the next stream, to
+  tell whether a trouble comes from this.
+- Checked on the emulator, with the PC's running desktop (a device without the right to start apps may still
+  join what runs): one activity and one window, the picture, a tap as a touch, the held pinch and the bar, the
+  settings beside the picture with nothing behind, back to the first window at that PC's apps. Not checked: on a
+  headset; a stream that fails to start; the size and place of the window from the settings; a real mouse over
+  the picture; a gamepad; 2D to 3D (the emulator has no converter).

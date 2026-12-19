@@ -362,6 +362,14 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     @SuppressLint({"MissingInflatedId", "ClickableViewAccessibility"})
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        // A headset whose windows are its own kind starts this activity again in one of them;
+        // this instance then only passed the stream on.
+        if (PanelDriver.passOn(this)) {
+            passedOn = true;
+            super.onCreate(null);
+            finish();
+            return;
+        }
         super.onCreate(savedInstanceState);
 
         instance = this;
@@ -403,8 +411,19 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         // Change volume button behavior
         setVolumeControlStream(AudioManager.STREAM_MUSIC);
 
-        // Inflate the content
-        setContentView(R.layout.activity_game);
+        // Inflate the content. Where the window is the headset's own kind the views go into it
+        // through the panel, and are not this activity's content: see findViewById.
+        if (PanelDriver.hosts(this)) {
+            android.widget.FrameLayout content = new android.widget.FrameLayout(this);
+            getLayoutInflater().inflate(R.layout.activity_game, content, true);
+            if (PanelDriver.setContent(this, content)) {
+                hostedContent = content;
+            } else {
+                setContentView(content);
+            }
+        } else {
+            setContentView(R.layout.activity_game);
+        }
 
         clipboardManager = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
 
@@ -552,7 +571,11 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
         performanceOverlayBig = findViewById(R.id.performanceOverlayBig);
 
-        inputCaptureProvider = InputCaptureManager.getInputCaptureProvider(this, this);
+        // Where the picture is in this very window, capturing the pointer would take the pinch
+        // on the picture away from it: the picture hands on what the viewer does there.
+        inputCaptureProvider = hostedContent != null
+                ? new com.limelight.binding.input.capture.NullCaptureProvider()
+                : InputCaptureManager.getInputCaptureProvider(this, this);
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             streamContainer.setOnCapturedPointerListener(new View.OnCapturedPointerListener() {
@@ -1743,9 +1766,28 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         hideSystemUi(50);
     }
 
+    /** This instance only passed the stream on to another window (onCreate): nothing was set up. */
+    private boolean passedOn;
+    /** The views, where they are not this activity's content. */
+    private View hostedContent;
+
+    @Override
+    public <T extends View> T findViewById(int id) {
+        if (hostedContent != null) {
+            T found = hostedContent.findViewById(id);
+            if (found != null) {
+                return found;
+            }
+        }
+        return super.findViewById(id);
+    }
+
     @Override
     protected void onDestroy() {
         super.onDestroy();
+        if (passedOn) {
+            return;
+        }
         HostSettings.release(hostSettings);
 
         // The panel's SDK was built with this activity and cannot outlive it: kept past here

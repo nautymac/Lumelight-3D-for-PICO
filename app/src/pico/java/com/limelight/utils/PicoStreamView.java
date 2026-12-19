@@ -15,13 +15,23 @@ import com.limelight.R;
  * The picture itself is in the stereo screen window, so this view has nothing to show but a
  * line saying so. It is a SurfaceView only because that is what the stream container expects
  * to be handed; touch, mouse and keys on it reach the stream exactly as on any other device.
+ *
+ * Where the picture is in the app's own window (PicoHost) there is nothing to say, and nothing
+ * is drawn: a SurfaceView's surface stays in sight when the views above it are made invisible.
  */
 final class PicoStreamView extends SurfaceView implements SurfaceHolder.Callback {
 
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
 
-    PicoStreamView(Context context) {
+    private final boolean clear;
+
+    /** @param clear the picture is in this very window: draw nothing at all */
+    PicoStreamView(Context context, boolean clear) {
         super(context);
+        this.clear = clear;
+        if (clear) {
+            getHolder().setFormat(android.graphics.PixelFormat.TRANSLUCENT);
+        }
         paint.setColor(Color.LTGRAY);
         paint.setTextAlign(Paint.Align.CENTER);
         getHolder().addCallback(this);
@@ -37,6 +47,10 @@ final class PicoStreamView extends SurfaceView implements SurfaceHolder.Callback
         try {
             canvas = holder.lockCanvas();
             if (canvas == null) {
+                return;
+            }
+            if (clear) {
+                canvas.drawColor(Color.TRANSPARENT, android.graphics.PorterDuff.Mode.CLEAR);
                 return;
             }
             canvas.drawColor(Color.BLACK);

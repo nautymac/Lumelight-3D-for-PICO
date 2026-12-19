@@ -311,6 +311,20 @@ public final class PanelDriver {
         applyWeave();
     }
 
+    // Only a PICO headset shows the stream in a window of its own kind (see the pico flavour).
+
+    public static boolean passOn(androidx.activity.ComponentActivity game) {
+        return false;
+    }
+
+    public static boolean hosts(androidx.activity.ComponentActivity game) {
+        return false;
+    }
+
+    public static boolean setContent(androidx.activity.ComponentActivity game, View content) {
+        return false;
+    }
+
     /**
      * The stream is over. The backlight is the device's, not this app's: left in 3D it would
      * hand the next app a panel that splits its picture between the viewer's eyes.

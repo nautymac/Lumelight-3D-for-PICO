@@ -27,7 +27,9 @@ public class PicoApplication extends ArtemisApplication {
     @Override
     public void onCreate() {
         super.onCreate();
-        PicoHomeWindow.install(this);
+        // The stream's own activity is the window the picture is shown in (PicoHost): one window
+        // where a stream used to have three, this one's, the stream's and the picture's.
+        PicoHomeWindow.install(this, Game.class);
         PicoActions.register(this);
         registerActivityLifecycleCallbacks(new PicoBackButton());
 

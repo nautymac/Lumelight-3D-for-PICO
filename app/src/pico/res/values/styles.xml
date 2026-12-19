@@ -23,4 +23,10 @@
         <item name="android:textColor">#C4C7CC</item>
     </style>
 
+    <!-- The stream's activity, which is also the window of the picture: see the manifest. -->
+    <style name="PicoStreamTheme" parent="StreamTheme">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+    </style>
+
 </resources>

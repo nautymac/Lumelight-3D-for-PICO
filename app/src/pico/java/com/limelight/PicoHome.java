@@ -2,6 +2,7 @@ package com.limelight;
 
 import android.app.Service;
 import android.content.ComponentName;
+import android.content.Context;
 import android.content.Intent;
 import android.content.ServiceConnection;
 import android.graphics.Bitmap;
@@ -73,6 +74,32 @@ public class PicoHome extends HomeActivity implements HomeUi.Host, DebugReport.A
     private String appsRead;
     private PicoSettings settings;
 
+    /** The window that is open, to be closed while a stream has the only one. */
+    private static java.lang.ref.WeakReference<PicoHome> open = new java.lang.ref.WeakReference<>(null);
+    /** The PC whose apps were shown when a stream took over; shown again when this window is back. */
+    private static String returnTo;
+
+    /**
+     * A stream is up in its own window: this one goes, so that there is one window and not two.
+     * [back] brings it again, at the same PC's apps.
+     */
+    public static void leaveToStream() {
+        PicoHome home = open.get();
+        if (home != null && !home.isFinishing()) {
+            returnTo = home.openId;
+            home.finish();
+        }
+    }
+
+    /** The stream is over. */
+    public static void back(Context context) {
+        PicoHome home = open.get();
+        if (home != null && !home.isFinishing() && !home.isDestroyed()) {
+            return;
+        }
+        context.startActivity(new Intent(context, PicoHome.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+    }
+
     private final ServiceConnection connection = new ServiceConnection() {
         @Override
         public void onServiceConnected(ComponentName name, IBinder binder) {
@@ -101,6 +128,7 @@ public class PicoHome extends HomeActivity implements HomeUi.Host, DebugReport.A
         getHome().setHost(this);
         settings = new PicoSettings(this, getHome());
         super.onCreate(state);
+        open = new java.lang.ref.WeakReference<>(this);
         UiHelper.setLocale(this);
         PreferenceManager.setDefaultValues(this, R.xml.preferences, false);
         noteRenderer();
@@ -217,6 +245,12 @@ public class PicoHome extends HomeActivity implements HomeUi.Host, DebugReport.A
                     details.state == ComputerDetails.State.ONLINE));
         }
         getHome().setPcs(shown);
+        // Back from a stream: where the viewer was, as soon as that PC is known to be up.
+        ComputerDetails last = returnTo == null ? null : computers.get(returnTo);
+        if (last != null && paired(last) && openId == null) {
+            returnTo = null;
+            open(last);
+        }
     }
 
     private static String runningName(ComputerDetails details) {

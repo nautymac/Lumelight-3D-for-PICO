@@ -18,7 +18,9 @@ import com.limelight.binding.input.KeyboardTranslator;
 import com.limelight.preferences.PreferenceConfiguration;
 import com.limelight.ui.StreamContainer;
 import com.limelight.ui.StreamOverlay;
+import com.limelight.PicoHome;
 import com.nautymac.picostereo.PicoButton;
+import com.nautymac.picostereo.PicoHost;
 import com.nautymac.picostereo.PicoIcons;
 import com.nautymac.picostereo.PicoRow;
 import com.nautymac.picostereo.PicoScreen;
@@ -291,7 +293,7 @@ public final class PanelDriver {
             screen.showStatus(context.getString(R.string.conn_establishing_msg));
             updateBar();
 
-            PicoStreamView view = new PicoStreamView(context);
+            PicoStreamView view = new PicoStreamView(context, screen.getHosted());
             streamViewRef = new WeakReference<View>(view);
             return view;
         } catch (Throwable t) {
@@ -826,8 +828,47 @@ public final class PanelDriver {
         }
     }
 
+    // The stream's activity in a window of the headset's own, with the picture inside it
+    // (PicoHost). Game calls these; on other devices they do nothing.
+
+    /** First thing in Game.onCreate. True: this instance only passed the stream on and must end. */
+    public static boolean passOn(androidx.activity.ComponentActivity game) {
+        // For looking into trouble: `adb shell setprop log.tag.LumelightOldWindows DEBUG` brings
+        // back the windows as they were (the stream's own, and one for the picture).
+        if (Log.isLoggable("LumelightOldWindows", Log.DEBUG)) {
+            Log.i(TAG, "The stream keeps its plain window: LumelightOldWindows is set");
+            return false;
+        }
+        return PicoHost.passOn(game);
+    }
+
+    /** Whether this instance came up in the headset's own kind of window. */
+    public static boolean hosts(androidx.activity.ComponentActivity game) {
+        return PicoHost.isHosted(game);
+    }
+
+    /** In place of setContentView. False: the window is a plain one, set the view as usual. */
+    public static boolean setContent(androidx.activity.ComponentActivity game, View content) {
+        if (!PicoHost.setContent(game, content)) {
+            return false;
+        }
+        hostedGame = new WeakReference<>(game);
+        // The stream has the window now; the first window would stand beside it.
+        PicoHome.leaveToStream();
+        return true;
+    }
+
+    private static WeakReference<androidx.activity.ComponentActivity> hostedGame = new WeakReference<>(null);
+
     /** The stream is over: the screen window goes with it. */
     public static synchronized void shutdown() {
+        androidx.activity.ComponentActivity hosted = hostedGame.get();
+        hostedGame = new WeakReference<>(null);
+        if (hosted != null) {
+            PicoHost.release(hosted);
+            // Its window goes with it, so the first window comes back.
+            PicoHome.back(hosted.getApplicationContext());
+        }
         StreamOverlay.setHost(null);
         PanelDriver driver = instance;
         if (driver != null && driver.screen != null) {

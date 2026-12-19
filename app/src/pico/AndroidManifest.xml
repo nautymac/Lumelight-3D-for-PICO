@@ -19,6 +19,14 @@
             <intent-filter tools:node="removeAll" />
         </activity>
 
+        <!-- The stream's window is the picture's too (PicoHost). Its theme must be a see-through
+             one: around an opaque activity PICO OS shows black wherever the picture is not, as
+             when the picture makes room for the settings. -->
+        <activity
+            android:name="com.limelight.Game"
+            android:theme="@style/PicoStreamTheme"
+            tools:replace="android:theme" />
+
         <!-- The Spatial SDK decides the launchMode. -->
         <activity
             android:name="com.limelight.PicoHome"

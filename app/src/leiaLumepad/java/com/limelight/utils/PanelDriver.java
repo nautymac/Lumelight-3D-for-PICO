@@ -726,6 +726,20 @@ public final class PanelDriver {
         }
     }
 
+    // Only a PICO headset shows the stream in a window of its own kind (see the pico flavour).
+
+    public static boolean passOn(androidx.activity.ComponentActivity game) {
+        return false;
+    }
+
+    public static boolean hosts(androidx.activity.ComponentActivity game) {
+        return false;
+    }
+
+    public static boolean setContent(androidx.activity.ComponentActivity game, View content) {
+        return false;
+    }
+
     /**
      * Takes CNSDK down with the activity that started it.
      *
