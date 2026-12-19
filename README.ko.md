@@ -43,8 +43,11 @@ PC 화면을 PICO 헤드셋(PICO OS 6)으로 스트리밍해서 3D로 보는 앱
 스트리밍 중 화면 옆의 설정도 같은 순서와 같은 이름입니다.
 
 **PC마다 화질을 따로 정할 수 있습니다.** PC의 ⋯ 또는 앱 목록 위의 톱니바퀴 → *이 PC 설정*에서 해상도,
-초당 화면 수, 전송량, 코덱을 정하거나 PC 사양(고사양·보통·저사양)으로 한 번에 넣습니다. 그 PC에 접속할 때만
-쓰이고, 정하지 않은 것은 공통 설정을 따릅니다.
+초당 화면 수, 전송량, 코덱을 정하거나 PC 사양으로 한 번에 넣습니다: 고사양(4K, 초당 90장, 80 Mbps),
+보통(1440p, 90장, 50 Mbps), 저사양(1080p, 60장, 20 Mbps). PICO 헤드셋의 화면과 디코더에 맞춘 값입니다.
+이어서 그 PC에 AV1 인코더가 있는지 묻습니다(RTX 40 이상, Radeon RX 7000 이상, Intel Arc). AV1은 같은
+전송량에서 화질이 더 좋고, "자동"은 AV1을 고르지 않습니다. 그 PC에 접속할 때만 쓰이고, 정하지 않은 것은
+공통 설정을 따릅니다.
 
 ## 스트리밍 중
 
@@ -90,8 +93,15 @@ Apollo는 자기 앱 목록에 있는 것만 보여 주고, OTT를 손으로 넣
 
 ## 설치
 
-아직 릴리스가 없습니다. 릴리스에는 APK와 PC용 `ApolloOttAddSetup.exe`가 들어갑니다. 그때까지는 아래처럼 빌드한 뒤 `app/build/outputs/apk/nonRoot_gamePico/debug/`의 arm64 APK를
-설치합니다. 패키지 이름은 `com.limelight.pico.noirdebug`입니다.
+[Releases](https://github.com/nautymac/Lumelight-3D-for-PICO/releases)에 시험판(pre-release)이 있습니다.
+헤드셋용 APK와 PC용 `ApolloOttAddSetup.exe`가 들어 있습니다. 헤드셋의 개발자 모드와 USB 디버깅을 켜고:
+
+```
+adb install -r Lumelight3D-PICO-<버전>-arm64.apk
+```
+
+패키지 이름은 `com.limelight.pico.noirdebug`입니다. 직접 빌드하면
+`app/build/outputs/apk/nonRoot_gamePico/debug/`의 arm64 APK입니다.
 
 ## 빌드
 

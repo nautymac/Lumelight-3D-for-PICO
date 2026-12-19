@@ -161,12 +161,12 @@
     <string name="pico_pc_note">이 PC에 접속할 때만 쓰입니다. 정하지 않은 것은 공통 설정을 따릅니다.</string>
     <string name="pico_pc_common">공통 설정 (%1$s)</string>
     <string name="pico_pc_follow">공통 설정 따르기</string>
-    <string name="pico_pc_codec">코덱</string>
+    <string name="pico_pc_codec">코덱 (AV1 지원 PC는 AV1이 화질 더 좋음)</string>
     <string name="pico_pc_preset">PC 사양에 맞춰 넣기</string>
-    <string name="pico_pc_preset_how">해상도와 전송량을 한 번에 정합니다</string>
-    <string name="pico_pc_high">고사양 PC  ·  4K · 60 FPS</string>
-    <string name="pico_pc_mid">보통  ·  1080p · 60 FPS</string>
-    <string name="pico_pc_low">저사양·노트북  ·  720p · 60 FPS</string>
+    <string name="pico_pc_preset_how">해상도·초당 화면 수·전송량·코덱을 한 번에 정합니다</string>
+    <string name="pico_pc_high">고사양 PC  ·  4K · 90 FPS · 80 Mbps</string>
+    <string name="pico_pc_mid">보통  ·  1440p · 90 FPS · 50 Mbps</string>
+    <string name="pico_pc_low">저사양·노트북  ·  1080p · 60 FPS · 20 Mbps</string>
     <string name="pico_pc_reset">공통 설정으로 되돌리기</string>
     <string name="pico_stream_quality">%1$s · %2$s FPS · %3$s Mbps\n첫 화면의 설정에서 바꿉니다. PC마다 따로 정할 수 있습니다.</string>
 
@@ -200,4 +200,8 @@
     <string name="pico_device">기기·컨트롤러 정보</string>
     <string name="pico_device_pads">연결된 컨트롤러</string>
     <string name="pico_device_no_pad">연결된 컨트롤러가 없습니다.</string>
+    <string name="pico_pc_av1_title">이 PC에 AV1 인코더가 있나요?</string>
+    <string name="pico_pc_av1_how">AV1을 지원하는 PC는 같은 전송량에서 화질이 더 좋습니다. 그래픽카드가 RTX 40 이상, Radeon RX 7000 이상, Intel Arc이면 해당합니다. 모르면 아래쪽을 고르세요.</string>
+    <string name="pico_pc_av1_yes">있음  ·  AV1로</string>
+    <string name="pico_pc_av1_no">없거나 모름  ·  자동(HEVC)으로</string>
 </resources>

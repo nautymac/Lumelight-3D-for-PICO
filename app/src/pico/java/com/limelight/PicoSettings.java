@@ -71,6 +71,13 @@ final class PicoSettings {
     private static final String PAGE_MORE = "more";
     private static final String PAGE_APP = "app";
     private static final String PAGE_PC = "pc:";
+    /**
+     * What "by the kind of PC" sets: picture size, frames a second, kbps. For a PICO headset: its
+     * screen runs at 90 a second, the picture is looked at large, and its low-latency decoders
+     * take 4K at up to 120 a second and 80 Mbps (read from a Space Pro, SM8850P).
+     */
+    private static final String[][] PRESETS = {
+            {"3840x2160", "90", "80000"}, {"2560x1440", "90", "50000"}, {"1920x1080", "60", "20000"}};
     /** The whole list: "all" is its groups, "all/2" the third of them. */
     private static final String PAGE_ALL = "all";
     private static final String PAGE_PROFILES = "profiles";
@@ -388,13 +395,18 @@ final class PicoSettings {
         header(R.string.pico_set_rest);
         row(text(R.string.pico_pc_preset), text(R.string.pico_pc_preset_how), () -> ui.choose(
                 text(R.string.pico_pc_preset), Arrays.asList(text(R.string.pico_pc_high),
-                        text(R.string.pico_pc_mid), text(R.string.pico_pc_low)), -1, index -> {
-                    String size = index == 0 ? "3840x2160" : index == 1 ? "1920x1080" : "1280x720";
-                    HostSettings.put(home, uuid, RESOLUTION, size);
-                    HostSettings.put(home, uuid, FPS, "60");
-                    HostSettings.putBitrate(home, uuid, PreferenceConfiguration.getDefaultBitrate(size, "60"));
-                    show();
-                }));
+                        text(R.string.pico_pc_mid), text(R.string.pico_pc_low)), -1,
+                // The app cannot see what the PC encodes with, so the viewer says.
+                kind -> ui.choose(text(R.string.pico_pc_av1_title), text(R.string.pico_pc_av1_how),
+                        Arrays.asList(text(R.string.pico_pc_av1_yes), text(R.string.pico_pc_av1_no)),
+                        av1 -> {
+                            String[] preset = PRESETS[kind];
+                            HostSettings.put(home, uuid, RESOLUTION, preset[0]);
+                            HostSettings.put(home, uuid, FPS, preset[1]);
+                            HostSettings.putBitrate(home, uuid, Integer.parseInt(preset[2]));
+                            HostSettings.put(home, uuid, CODEC, av1 == 0 ? "forceav1" : "auto");
+                            show();
+                        })));
         if (!set.isEmpty()) {
             row(text(R.string.pico_pc_reset), "", () -> {
                 HostSettings.clear(home, uuid);
@@ -496,7 +508,8 @@ final class PicoSettings {
             return;
         }
         SharedPreferences prefs = prefs();
-        String label = title != 0 ? text(title) : info.title;
+        // The codec says beside its name what is worth knowing about it, wherever it is shown.
+        String label = title != 0 ? text(title) : key.equals(CODEC) ? text(R.string.pico_pc_codec) : info.title;
         String explained = title != 0 ? (how != 0 ? text(how) : "") : info.summary;
         try {
             switch (info.kind) {

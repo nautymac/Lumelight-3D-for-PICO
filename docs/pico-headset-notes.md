@@ -228,3 +228,16 @@ has the focus; decoder behaviour when the screen window is closed mid-stream.
   value set in it (stored as `{"checkbox_flip_face_buttons":true}`), put in use, deleted; the device page; the
   debug report's question. Not checked: on the headset; a typed resolution or refresh rate; sharing the
   performance log.
+
+## What "by the kind of PC" sets, and the codec (2026-12-19)
+
+- Read from a Space Pro (SM8850P, `dumpsys media.player`): hardware decoders for AV1, HEVC and H.264, each with
+  a low-latency one; the low-latency HEVC and AV1 decoders take 4K at 120 a second and 1080p at 240, up to
+  80 Mbps. The screen runs at 90 a second. So the headset is never the limit; the PC's encoder and the Wi-Fi are.
+- The three kinds are therefore 4K·90·80 Mbps, 1440p·90·50 Mbps and 1080p·60·20 Mbps: 90 because a stream of 60
+  on a screen of 90 stutters slightly, and nothing under 1080p because the picture is looked at large.
+- `findAv1Decoder` uses AV1 only when it is forced: "Automatic" always ends in HEVC. The app cannot see what the
+  PC encodes with, so after the kind it asks whether the PC has an AV1 encoder and sets `forceav1` or `auto`.
+  The codec's line says beside its name that AV1 looks better where the PC supports it.
+- Not measured: latency and picture of AV1 against HEVC on the headset. On the emulator the two questions came
+  up; what the last choice stores was not seen there (another session was using the emulator).

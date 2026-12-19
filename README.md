@@ -43,8 +43,11 @@ at its end **All settings**, every remaining setting by subject. Settings profil
 in the same pages. The settings beside the picture while streaming are in the same order and under the same names.
 
 **Each PC can have its own picture.** ⋯ on a PC, or the gear above its apps, opens *Settings of this PC*:
-resolution, frames a second, bitrate and codec, or all at once by the kind of PC (strong, average, weak). They
-are used for streams to that PC only; what is not set there follows the common settings.
+resolution, frames a second, bitrate and codec, or all at once by the kind of PC: strong (4K, 90 a second,
+80 Mbps), average (1440p, 90, 50 Mbps) or weak (1080p, 60, 20 Mbps), values chosen for what a PICO headset
+shows and decodes. It then asks whether the PC has an AV1 encoder (graphics cards from RTX 40, Radeon RX 7000
+and Intel Arc on): AV1 gives a better picture at the same bitrate, and Automatic never picks it. They are used
+for streams to that PC only; what is not set there follows the common settings.
 
 ## While streaming
 
@@ -91,8 +94,15 @@ apps of other makers is unconfirmed.
 
 ## Install
 
-There is no release yet. A release carries the APK and, for the PC, `ApolloOttAddSetup.exe`. Until then build it as below, then install the arm64 APK from
-`app/build/outputs/apk/nonRoot_gamePico/debug/`. Package `com.limelight.pico.noirdebug`.
+Pre-releases are on the [Releases](https://github.com/nautymac/Lumelight-3D-for-PICO/releases) page: the APK
+for the headset and, for the PC, `ApolloOttAddSetup.exe`. With developer mode and USB debugging on the headset:
+
+```
+adb install -r Lumelight3D-PICO-<version>-arm64.apk
+```
+
+Package `com.limelight.pico.noirdebug`. A build of your own is the arm64 APK in
+`app/build/outputs/apk/nonRoot_gamePico/debug/`.
 
 ## Build
 
