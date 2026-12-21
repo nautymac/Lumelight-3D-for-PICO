@@ -2,13 +2,13 @@
   <img src="app/src/main/res/mipmap-xxxhdpi/ic_launcher.png" width="128" alt="Lumelight 3D">
 </p>
 
-# Lumelight 3D for PICO
+# Lumelight 3D for PICO Space Pro
 
 [English](README.md) · **한국어**
 
-PC 화면을 PICO 헤드셋(PICO OS 6)으로 스트리밍해서 3D로 보는 앱입니다. Moonlight 기반이며
+PC 화면을 PICO Space Pro(PICO OS 6)로 스트리밍해서 3D로 보는 앱입니다. Moonlight 기반이며
 [Artemis](https://github.com/ClassicOldSong/moonlight-android)에서 갈라져 나왔습니다. 받은 영상을 눈마다 절반씩 보여
-주는 화면에 바로 풉니다. 화면을 캡처하지 않습니다.
+주는 화면에 바로 풉니다. 화면을 캡처하지 않습니다. PICO Space Pro 전용이며 다른 PICO 헤드셋은 지원하지 않습니다.
 
 > **만드는 중입니다.** PICO Space Pro(PICO OS 6.3.1)에서 쓰고 있습니다. 3D 스트림, 꼬집어서 터치, 꼬집고 있으면
 > 나오는 메뉴, 게임패드 리모컨이 거기서 됩니다. 가장 최근에 넣은 것은 에뮬레이터에서만 확인했고, 무엇인지는
@@ -45,7 +45,7 @@ PC 화면을 PICO 헤드셋(PICO OS 6)으로 스트리밍해서 3D로 보는 앱
 
 **PC마다 화질을 따로 정할 수 있습니다.** PC의 ⋯ 또는 앱 목록 위의 톱니바퀴 → *이 PC 설정*에서 해상도,
 초당 화면 수, 전송량, 코덱을 정하거나 PC 사양으로 한 번에 넣습니다: 고사양(4K, 초당 90장, 80 Mbps),
-보통(1440p, 90장, 50 Mbps), 저사양(1080p, 60장, 20 Mbps). PICO 헤드셋의 화면과 디코더에 맞춘 값입니다.
+보통(1440p, 90장, 50 Mbps), 저사양(1080p, 60장, 20 Mbps). PICO Space Pro의 화면과 디코더에 맞춘 값입니다.
 이어서 그 PC에 AV1 인코더가 있는지 묻습니다(RTX 40 이상, Radeon RX 7000 이상, Intel Arc). AV1은 같은
 전송량에서 화질이 더 좋고, "자동"은 AV1을 고르지 않습니다. 그 PC에 접속할 때만 쓰이고, 정하지 않은 것은
 공통 설정을 따릅니다.

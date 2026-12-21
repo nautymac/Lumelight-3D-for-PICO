@@ -2,13 +2,14 @@
   <img src="app/src/main/res/mipmap-xxxhdpi/ic_launcher.png" width="128" alt="Lumelight 3D">
 </p>
 
-# Lumelight 3D for PICO
+# Lumelight 3D for PICO Space Pro
 
 **English** · [한국어](README.ko.md)
 
-Streams your PC to a PICO headset (PICO OS 6) and shows it in 3D. Based on Moonlight, through
+Streams your PC to a PICO Space Pro (PICO OS 6) and shows it in 3D. Based on Moonlight, through
 [Artemis](https://github.com/ClassicOldSong/moonlight-android). The stream is decoded straight onto a
-screen that gives each eye its own half. Nothing is captured from the display.
+screen that gives each eye its own half. Nothing is captured from the display. It is made for the PICO Space Pro
+only; other PICO headsets are not supported.
 
 > **Work in progress.** Used on a PICO Space Pro (PICO OS 6.3.1): streams in 3D, a pinch as a touch, the menu on
 > a held pinch and a gamepad as a remote work there. What was added last is checked on the emulator only; the
@@ -45,7 +46,7 @@ in the same pages. The settings beside the picture while streaming are in the sa
 
 **Each PC can have its own picture.** ⋯ on a PC, or the gear above its apps, opens *Settings of this PC*:
 resolution, frames a second, bitrate and codec, or all at once by the kind of PC: strong (4K, 90 a second,
-80 Mbps), average (1440p, 90, 50 Mbps) or weak (1080p, 60, 20 Mbps), values chosen for what a PICO headset
+80 Mbps), average (1440p, 90, 50 Mbps) or weak (1080p, 60, 20 Mbps), values chosen for what the PICO Space Pro
 shows and decodes. It then asks whether the PC has an AV1 encoder (graphics cards from RTX 40, Radeon RX 7000
 and Intel Arc on): AV1 gives a better picture at the same bitrate, and Automatic never picks it. They are used
 for streams to that PC only; what is not set there follows the common settings.
